@@ -1,6 +1,6 @@
 ---
 title: "Thoughts on Skydive"
-description: "Why OpenAI's Skydive could make computers easier to use for so many people, my grandmother included"
+description: "Why Skydive is going to empower many people"
 pubDatetime: 2026-12-17T12:00:00+01:00
 draft: false
 tags: ["Post"]
