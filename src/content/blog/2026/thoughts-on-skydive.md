@@ -10,7 +10,7 @@ heroImageAlt: "OpenAI Skydive announcement banner"
 
 I think that Skydive, which OpenAI released recently, is an amazing proof of what technology can enable for people. 
 
-Their release basically boils down to a new way of operating a computer. We were already seeing great progress in computer use inside harnesses like Codex and similar. But this recent release feels like a step change in capabilities and speed. We are now basically handed a tool which can operate pretty much anything on our computer simply by using our voice. 
+Their release basically boils down to a new way of operating a computer. We were already seeing great progress in computer use inside harnesses like Codex and similar. But this recent release feels like a step change in capabilities and speed. We are now basically handed a tool which can operate pretty much anything on our computer simply by using our voice and camera. 
 
 Apart from the fact that it looks magical, OpenAI also advertised the amazing use cases this new product unlocks. In their live announcement, they specifically show how Skydive can help people with disabilities perform tasks on a computer that were very tedious or almost impossible beforehand. But even beyond this, I think this kind of technology will be of great help to many people who struggle using a computer. 
 
