@@ -476,17 +476,6 @@ test("ABOUT_MAP_PLACES preserves every published place contract", () => {
       image: "/assets/img/about-map/pompei_travel.JPG",
     },
     {
-      id: "amiens-travel",
-      type: "travel",
-      title: "Amiens",
-      location: "France",
-      period: "Travel",
-      description: "",
-      lat: 49.8941,
-      lng: 2.3024,
-      image: "/assets/img/about-map/amiens_travel.JPG",
-    },
-    {
       id: "paris-travel",
       type: "travel",
       title: "Paris",
