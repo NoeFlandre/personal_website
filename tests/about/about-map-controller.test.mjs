@@ -148,6 +148,21 @@ test("controller retries failed mounts, clears retry timers, and runs the retry 
   assert.equal(exhausted.timers.timers.size, 0);
 });
 
+test("a scheduled retry that throws again leaves the root idle without escaping the timer", () => {
+  const { controller, leaflet, root, timers } = createHarness();
+  root.querySelector = () => {
+    throw new Error("mount failed");
+  };
+  controller.start();
+
+  const [retry] = timers.timers.values();
+  assert.doesNotThrow(() => retry.callback());
+
+  assert.equal(root.dataset.mapInitState, "idle");
+  assert.equal(root.dataset.mapRetryCount, "1");
+  assert.equal(leaflet.state.maps.length, 0);
+});
+
 test("controller marks a root as loading while its map mounts", () => {
   const { controller, leaflet, root } = createHarness();
   const createMap = leaflet.map;

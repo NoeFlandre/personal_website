@@ -52,6 +52,20 @@ test("sortPlacesForUi pushes unknown types to the end", () => {
   );
 });
 
+test("sortPlacesForUi keeps unknown types last when they already follow known types", () => {
+  const input = [
+    { id: "t", type: "travel" },
+    { id: "u", type: "unknown" },
+    { id: "w", type: "work" },
+  ];
+
+  const sorted = sortPlacesForUi(input);
+  assert.deepEqual(
+    sorted.map((item) => item.id),
+    ["w", "t", "u"]
+  );
+});
+
 test("parsePlacesDataset returns parsed places array for valid JSON", () => {
   const raw = JSON.stringify([{ id: "x", type: "work" }]);
   const parsed = parsePlacesDataset(raw);

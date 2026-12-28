@@ -130,6 +130,21 @@ test("buildStructuredData includes optional blog metadata when provided", () => 
   assert.equal(structuredData.author.name, SITE.author);
 });
 
+test("buildStructuredData uses the post's own modification date and image", () => {
+  const structuredData = buildStructuredData("BlogPosting", {
+    title: "An updated post",
+    description: "A test description",
+    pubDatetime: new Date("2026-08-07T12:00:00.000Z"),
+    modDatetime: new Date("2026-09-01T08:30:00.000Z"),
+    url: "/posts/updated-post",
+    ogImage: "/assets/img/updated-post.png",
+  });
+
+  assert.equal(structuredData.datePublished, "2026-08-07T12:00:00.000Z");
+  assert.equal(structuredData.dateModified, "2026-09-01T08:30:00.000Z");
+  assert.equal(structuredData.image, `${SITE.website}assets/img/updated-post.png`);
+});
+
 test("buildStructuredData rejects a BlogPosting without post data", () => {
   assert.throws(() => buildStructuredData("BlogPosting"), /requires post data/);
 });
