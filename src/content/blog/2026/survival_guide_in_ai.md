@@ -2,7 +2,7 @@
 title: "An AI survival guide"
 description: "Some advice and resources I have found helpful so far as a junior AI researcher."
 pubDatetime: 2026-02-16T12:00:00Z
-heroImage: /assets/img/2026/survival_guide_ai/survival_guide.png
+heroImage: /assets/img/2026/survival_guide_ai/survival_guide.webp
 tags: ["Post"]
 featured: false
 readingTime: ""
@@ -15,7 +15,7 @@ We’ll cover several aspects, such as curating your feed to get the right news,
 
 # Cutting through the noise: curating your feed
 
-![Curating your feed](/assets/img/2026/survival_guide_ai/curating_feed.png)
+![Curating your feed](/assets/img/2026/survival_guide_ai/curating_feed.webp)
 
 If there’s one exciting thing about AI right now, it’s the amount of new releases. Every week or even couple of days, we get a major release. I think this is something particularly unique at this point in time and it makes the learning process even more exciting, challenging and fun. I don't think other engineering domains get to experience this "Netflix-like" vibe. At least I didn't see any such parallel in say civil or mechanical engineering so far, or not at this scale. However the fast-growing AI world also comes with downsides. You just have to open Linkedin to get a glimpse of it. A lot of slop, unrealistic claims, psychosis and hype and it can be hard to distinguish what matters from the clutter. So the first thing I would suggest is to get the right information, at the right time and in the right place to keep up with new releases as they come. 
 
@@ -41,7 +41,7 @@ Even though your newsletter and your X feed will have already given you a good i
 
 # Learning the theory
 
-![Learning the theory](/assets/img/2026/survival_guide_ai/learning_theory.png)
+![Learning the theory](/assets/img/2026/survival_guide_ai/learning_theory.webp)
 
 
 If you have already curated your feed properly, you will soon realize that there is already a lot to learn from. Not necessarily with the posts themselves but rather with the content these posts will redirect you to. However there are still many resources on which you can rely to strengthen your foundations in AI. 
@@ -97,7 +97,7 @@ more in the resources section...
 
 # Building 
 
-![Building](/assets/img/2026/survival_guide_ai/building_from_scratch.png)
+![Building](/assets/img/2026/survival_guide_ai/building_from_scratch.webp)
 
 
 ## Maximizing your learning curve 
@@ -127,7 +127,7 @@ Vibecoding is fun, but the reality is that, on the job market, at least from wha
 
 # Collaborating
 
-![Collaborating](/assets/img/2026/survival_guide_ai/collaborating.png)
+![Collaborating](/assets/img/2026/survival_guide_ai/collaborating.webp)
 
 Another great way of furnishing your portfolio and learn is to collaborate with people on some projects or get some relevant experiences as a student. It can take several forms, but here are a few :
 
@@ -141,7 +141,7 @@ Another great way of furnishing your portfolio and learn is to collaborate with 
 
 # Sharing your contributions
 
-![Sharing your contributions](/assets/img/2026/survival_guide_ai/sharing_contributions.png)
+![Sharing your contributions](/assets/img/2026/survival_guide_ai/sharing_contributions.webp)
 
 The most common way to share your contributions is to wrap it as a repository on [GitHub](https://github.com/) which can then be part of your portfolio of projects. If you have trained a model or curated a dataset, you can also push it to [Hugging Face](https://huggingface.co/). This way you will contribute to the amazing world of Open Source and if you get lucky could eventually gain some traction by the community to value your work. 
 
