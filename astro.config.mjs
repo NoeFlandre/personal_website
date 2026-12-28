@@ -3,7 +3,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import mdx from "@astrojs/mdx";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
-import AstroPWA from "@vite-pwa/astro";
 import { defineConfig } from "astro/config";
 import rehypeKatex from "rehype-katex";
 import remarkCollapse from "remark-collapse";
@@ -93,77 +92,6 @@ export default defineConfig({
         }
 
         return item;
-      },
-    }),
-    AstroPWA({
-      registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "noe-avatar.jpg"],
-      manifest: {
-        name: "Noé Flandre",
-        short_name: "NoeFlandre",
-        description:
-          "AI Research Engineer specializing in LLMs and data curation. Building at the intersection of AI and real-world systems.",
-        theme_color: "#006cac",
-        background_color: "#fdfdfd",
-        display: "standalone",
-        orientation: "portrait",
-        scope: "/",
-        start_url: "/",
-        icons: [
-          {
-            src: "icons/icon-192.png",
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/icon-512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any",
-          },
-        ],
-      },
-      workbox: {
-        navigateFallback: "/404",
-        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-        // Keep media out of the install-time cache; images are cached on demand below.
-        globPatterns: ["**/*.{css,js,html,woff,woff2,ttf,eot,ico}"],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-cache",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "images-cache",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-              },
-            },
-          },
-        ],
-      },
-      devOptions: {
-        enabled: true,
-        suppressWarnings: true,
-        navigateFallbackAllowlist: [/^\//],
-      },
-      experimental: {
-        directoryAndTrailingSlashHandler: true,
       },
     }),
     stripStaticRedirectStylesheet,
