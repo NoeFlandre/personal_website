@@ -1,20 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import {
-  createMarkdownProcessor,
-  markdownConfigDefaults,
-  parseFrontmatter,
-} from "@astrojs/markdown-remark";
+import { markdownConfigDefaults, parseFrontmatter } from "@astrojs/markdown-remark";
 import astroConfig from "../../astro.config.mjs";
 import { splitFrontmatter } from "./posts.mjs";
 
 // Same markdown options Astro uses for the blog, so the preview matches the built post.
 let processorPromise;
 function getProcessor() {
-  processorPromise ??= createMarkdownProcessor({
-    ...markdownConfigDefaults,
-    ...astroConfig.markdown,
-  });
+  const { processor, ...shared } = astroConfig.markdown;
+  processorPromise ??= processor.createRenderer({ ...markdownConfigDefaults, ...shared });
   return processorPromise;
 }
 

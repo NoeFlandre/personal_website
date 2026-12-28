@@ -75,3 +75,10 @@ test("the homepage lists the selected featured posts newest first", async ({ pag
     "How to describe a place on Earth using text? Part 1: wikidata",
   ]);
 });
+
+test("the built about markdown contains the page source", async ({ request }) => {
+  const response = await request.get("/about.md");
+
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('title: "About"');
+});

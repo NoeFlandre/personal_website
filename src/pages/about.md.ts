@@ -1,13 +1,10 @@
 import type { APIRoute } from "astro";
 import { readFileSync } from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 import { markdownResponse } from "../utils/markdownResponse.ts";
+import { repoRoot } from "../utils/repoRoot.ts";
 
-// Resolved from this module, not process.cwd(). The build emits this route into
-// dist/pages/, as deep as src/pages/, so the same relative path works in both.
-const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const aboutSourcePath = path.resolve(currentDir, "../../src/pages/about.mdx");
+const aboutSourcePath = path.join(repoRoot, "src/pages/about.mdx");
 
 export function createAboutMarkdownResponse(
   readSource = () => readFileSync(aboutSourcePath, "utf-8")

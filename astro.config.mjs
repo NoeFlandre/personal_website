@@ -1,5 +1,6 @@
 // @ts-check
 import { readFile, writeFile } from "node:fs/promises";
+import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
@@ -34,14 +35,18 @@ const stripStaticRedirectStylesheet = {
 export default defineConfig({
   site: SITE.website,
   trailingSlash: "never",
+  // Keep the spacing between inline elements that the site was designed with.
+  compressHTML: true,
   markdown: {
-    remarkPlugins: [
-      remarkMath,
-      remarkToc,
-      [remarkCollapse, { test: "Table of contents" }],
-      remarkLazyLoadImages,
-    ],
-    rehypePlugins: [rehypeKatex],
+    processor: unified({
+      remarkPlugins: [
+        remarkMath,
+        remarkToc,
+        [remarkCollapse, { test: "Table of contents" }],
+        remarkLazyLoadImages,
+      ],
+      rehypePlugins: [rehypeKatex],
+    }),
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
       themes: { light: "min-light", dark: "night-owl" },
