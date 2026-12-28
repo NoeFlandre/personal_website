@@ -63,6 +63,9 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
+    "@astrojs/astro2tsx": {
+      "@emnapi/runtime": "2.0.0-beta.3"
+    },
     "esbuild": "^0.25.5",
     "vite": "^6.3.5"
   },
