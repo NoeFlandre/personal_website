@@ -25,6 +25,7 @@
   "tests/blog/post-filter-options.test.mjs",
   "tests/blog/post-static-paths.test.mjs",
   "tests/blog/remark-lazy-load-images.test.mjs",
+  "tests/site/repo-root.test.mjs",
   "tests/site/site-config.test.mjs",
   "tests/site/structured-data.test.mjs",
   "tests/about/testimonials-carousel-client.test.mjs",

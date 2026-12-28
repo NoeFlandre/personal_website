@@ -1,19 +1,19 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { repoRoot } from "./repoRoot.ts";
 
-const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const fontsDir = path.join(repoRoot, "public/fonts");
 
 const fontsConfig = [
   {
     name: "Atkinson",
-    filePath: path.resolve(currentDir, "../../public/fonts/atkinson-regular.woff"),
+    filePath: path.join(fontsDir, "atkinson-regular.woff"),
     weight: 400,
     style: "normal",
   },
   {
     name: "Atkinson",
-    filePath: path.resolve(currentDir, "../../public/fonts/atkinson-bold.woff"),
+    filePath: path.join(fontsDir, "atkinson-bold.woff"),
     weight: 700,
     style: "normal",
   },
