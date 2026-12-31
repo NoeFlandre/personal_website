@@ -17,6 +17,21 @@ const PHILIPPE_AUTHOR_LINK =
 const ALEXANDER_AUTHOR_LINK =
   '<a href="https://scholar.google.com/citations?user=LqrUey4AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Alexander Nwala</a>';
 const NOE_AUTHOR = `<strong>${NOE_AUTHOR_LINK}</strong>`;
+const PAMPA_PUBLICATION = {
+  year: "2026",
+  title: "PAMPA: Photos And Multilingual Polygon Annotations",
+  subtitle: "arXiv preprint",
+  descriptionHtml: [
+    NOE_AUTHOR,
+    '<a href="https://scholar.google.com/citations?user=fQvQIsUAAAAJ" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Ananthu Aniraj</a>',
+    '<a href="https://scholar.google.com/citations?user=GWACYGoAAAAJ&amp;hl=it" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Roberto Interdonato</a>',
+    '<a href="https://www.linkedin.com/in/hugordet/" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Hugo Riffaud de Turckheim</a>',
+    '<a href="https://scholar.google.com/citations?user=Hbr4c10AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Sara Beery</a>',
+    '<a href="https://scholar.google.com/citations?user=lNk1tooAAAAJ" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Sylvain Lobry</a>',
+    '<a href="https://scholar.google.com/citations?user=IUqydU0AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" class="underline decoration-accent/30 underline-offset-4 hover:text-accent">Diego Marcos</a>',
+  ].join(", "),
+  link: "https://arxiv.org/abs/2612.48898",
+};
 
 test("career timeline data exports all expected sections", () => {
   assert.ok(CAREER_TIMELINE_EXPERIENCE.length > 0);
@@ -76,8 +91,9 @@ test("the about publications section highlights the editor's pick", () => {
   assert.match(empathyPaper.descriptionHtml ?? "", /Selected as the Editor's Pick/);
 });
 
-test("the publications section starts with the two HICSS-60 papers", () => {
-  assert.deepEqual(CAREER_TIMELINE_PUBLICATIONS.slice(0, 2), [
+test("the publications section starts with PAMPA, then the two HICSS-60 papers", () => {
+  assert.deepEqual(CAREER_TIMELINE_PUBLICATIONS.slice(0, 3), [
+    PAMPA_PUBLICATION,
     {
       year: "2026",
       title:
@@ -111,6 +127,11 @@ test("all publications use linked full author names", () => {
     const description = publication.descriptionHtml ?? "";
 
     for (const author of authorLinks) {
+      // Philippe is a co-author of every publication except PAMPA.
+      if (author.name === "Philippe J. Giabbanelli" && publication.title.startsWith("PAMPA")) {
+        assert.ok(!description.includes(author.name));
+        continue;
+      }
       assert.ok(description.includes(`href="${author.href}"`));
       assert.ok(description.includes(`>${author.name}</a>`));
     }
@@ -305,6 +326,7 @@ test("career timeline preserves the published content contract", () => {
       },
     ],
     publications: [
+      PAMPA_PUBLICATION,
       {
         year: "2026",
         title:

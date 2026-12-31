@@ -23,6 +23,30 @@ const PHILIPPE_AUTHOR_LINK = authorLink(PHILIPPE_SCHOLAR_URL, "Philippe J. Giabb
 const ALEXANDER_SCHOLAR_URL = "https://scholar.google.com/citations?user=LqrUey4AAAAJ&amp;hl=en";
 const ALEXANDER_AUTHOR_LINK = authorLink(ALEXANDER_SCHOLAR_URL, "Alexander Nwala");
 const GERARD_SCHOLAR_URL = "https://scholar.google.com/citations?user=RMhmwNQAAAAJ&amp;hl=fr";
+const DIEGO_AUTHOR_LINK = authorLink(
+  "https://scholar.google.com/citations?user=IUqydU0AAAAJ&amp;hl=en",
+  "Diego Marcos"
+);
+const ROBERTO_AUTHOR_LINK = authorLink(
+  "https://scholar.google.com/citations?user=GWACYGoAAAAJ&amp;hl=it",
+  "Roberto Interdonato"
+);
+const ANANTHU_AUTHOR_LINK = authorLink(
+  "https://scholar.google.com/citations?user=fQvQIsUAAAAJ",
+  "Ananthu Aniraj"
+);
+const HUGO_AUTHOR_LINK = authorLink(
+  "https://www.linkedin.com/in/hugordet/",
+  "Hugo Riffaud de Turckheim"
+);
+const SARA_AUTHOR_LINK = authorLink(
+  "https://scholar.google.com/citations?user=Hbr4c10AAAAJ&amp;hl=en",
+  "Sara Beery"
+);
+const SYLVAIN_AUTHOR_LINK = authorLink(
+  "https://scholar.google.com/citations?user=lNk1tooAAAAJ",
+  "Sylvain Lobry"
+);
 const HICSS_ACCEPTED = `<strong>${NOE_AUTHOR_LINK}</strong>, ${PHILIPPE_AUTHOR_LINK} · Accepted for HICSS-60. It will be presented during the conference (5–8 January 2027).`;
 
 export const CAREER_TIMELINE_EXPERIENCE: TimelineItem[] = [
@@ -36,7 +60,7 @@ export const CAREER_TIMELINE_EXPERIENCE: TimelineItem[] = [
     link: "https://geo-reset.sylvainlobry.com/",
     body: `Working on the ${externalLink("https://geo-reset.sylvainlobry.com/", "GEO-ReSeT")} project.`,
     details: [
-      `Supervisors: ${authorLink("https://scholar.google.com/citations?user=IUqydU0AAAAJ&amp;hl=en", "Diego Marcos")}, ${authorLink("https://scholar.google.com/citations?user=GWACYGoAAAAJ&amp;hl=it", "Roberto Interdonato")}`,
+      `Supervisors: ${DIEGO_AUTHOR_LINK}, ${ROBERTO_AUTHOR_LINK}`,
       "Team: EVERGREEN (Earth obserVation and machine lEarning foR aGRo-Environmental challENges)",
     ],
   },
@@ -194,6 +218,13 @@ export const CAREER_TIMELINE_HUMANITARIAN_IMPACT: TimelineItem[] = [
 ];
 
 export const CAREER_TIMELINE_PUBLICATIONS: TimelineItem[] = [
+  {
+    year: "2026",
+    title: "PAMPA: Photos And Multilingual Polygon Annotations",
+    subtitle: "arXiv preprint",
+    descriptionHtml: `<strong>${NOE_AUTHOR_LINK}</strong>, ${ANANTHU_AUTHOR_LINK}, ${ROBERTO_AUTHOR_LINK}, ${HUGO_AUTHOR_LINK}, ${SARA_AUTHOR_LINK}, ${SYLVAIN_AUTHOR_LINK}, ${DIEGO_AUTHOR_LINK}`,
+    link: "https://arxiv.org/abs/2612.48898",
+  },
   {
     year: "2026",
     title:
