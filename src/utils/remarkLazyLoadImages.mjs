@@ -37,7 +37,7 @@ export function remarkLazyLoadImages({ publicDir }) {
       htmlNodes.push(node);
     });
     for (const node of htmlNodes) {
-      const tags = node.value.match(RAW_IMAGE) ?? [];
+      const tags = Array.from(node.value.matchAll(RAW_IMAGE), ([tag]) => tag);
       const lazyTags = await Promise.all(tags.map((tag) => lazyLoadRawImage(tag, publicDir)));
       node.value = node.value.replace(RAW_IMAGE, () => lazyTags.shift());
     }
