@@ -24,7 +24,7 @@ test("remarkLazyLoadImages marks markdown images as loading=lazy", async () => {
     ],
   };
 
-  const transform = remarkLazyLoadImages();
+  const transform = remarkLazyLoadImages({ publicDir });
   await transform(tree);
 
   const imageNode = tree.children[0].children[0];
@@ -48,7 +48,7 @@ test("remarkLazyLoadImages preserves existing image hProperties", async () => {
     ],
   };
 
-  const transform = remarkLazyLoadImages();
+  const transform = remarkLazyLoadImages({ publicDir });
   await transform(tree);
 
   const imageNode = tree.children[0];
@@ -65,7 +65,7 @@ test("remarkLazyLoadImages leaves non-image nodes untouched", async () => {
     ],
   };
 
-  const transform = remarkLazyLoadImages();
+  const transform = remarkLazyLoadImages({ publicDir });
   await transform(tree);
 
   assert.equal(tree.data, undefined);

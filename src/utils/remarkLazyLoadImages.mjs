@@ -1,9 +1,7 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { visit } from "unist-util-visit";
 
-const PUBLIC_DIR = fileURLToPath(new URL("../../public", import.meta.url));
 const RAW_IMAGE = /<img\s[^>]*>/gi;
 const LOADING_OR_SIZE = /\s(?:loading|width|height)\s*=/i;
 const LOCAL_SOURCE = /\ssrc="(\/[^"]+)"/i;
@@ -26,7 +24,7 @@ async function lazyLoadRawImage(tag, publicDir) {
   }
 }
 
-export function remarkLazyLoadImages({ publicDir = PUBLIC_DIR } = {}) {
+export function remarkLazyLoadImages({ publicDir }) {
   return async (tree) => {
     visit(tree, "image", (node) => {
       node.data = node.data || {};

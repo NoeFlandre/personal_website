@@ -1,5 +1,6 @@
 // @ts-check
 import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
@@ -43,7 +44,7 @@ export default defineConfig({
         remarkMath,
         remarkToc,
         [remarkCollapse, { test: "Table of contents" }],
-        remarkLazyLoadImages,
+        [remarkLazyLoadImages, { publicDir: fileURLToPath(new URL("./public", import.meta.url)) }],
       ],
       rehypePlugins: [rehypeKatex],
     }),
