@@ -17,6 +17,9 @@ const workflow = readFileSync(
   new URL("../../.github/workflows/astro-build.yml", import.meta.url),
   "utf8"
 );
+const mutationSuites = JSON.parse(
+  readFileSync(new URL("../../config/mutation-suites.json", import.meta.url), "utf8")
+);
 const npmrc = readFileSync(new URL("../../.npmrc", import.meta.url), "utf8");
 const runCommands = [...workflow.matchAll(/^\s*run:\s*(.+)$/gm)].map((match) => match[1].trim());
 // Body of a key indented two spaces (a trigger under `on:` or a job under `jobs:`).
@@ -77,18 +80,12 @@ test("Astro CI runs the complete quality gate in its own job", () => {
   assert.match(workflow, /jobs:\n\s+quality:/);
   assert.match(workflow, /jobs:\n[\s\S]*mutation:/);
   assert.match(workflow, /fail-fast: false/);
-  for (const suite of [
-    "source-about-client",
-    "source-about-map",
-    "source-career",
-    "source-blog",
-    "source-core",
-    "routes",
-    "og",
-    "content",
-  ]) {
-    assert.match(workflow, new RegExp(`- ${suite}`));
-  }
+  const matrixSuites = blockAt("mutation")
+    .match(/^ {8}suite:\n((?: {10}- .+\n)+)/m)[1]
+    .trim()
+    .split(/\s*- /)
+    .filter(Boolean);
+  assert.deepEqual(matrixSuites, Object.keys(mutationSuites));
   assert.doesNotMatch(workflow, /\n\s+- source\s*$/m);
   assert.match(workflow, /run: npm run test:mutation:\$\{\{ matrix\.suite \}\}/);
 });
