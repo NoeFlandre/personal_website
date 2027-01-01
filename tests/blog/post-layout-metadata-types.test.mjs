@@ -1,24 +1,18 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import test, { before } from "node:test";
+import { execFileSync, spawnSync } from "node:child_process";
+import test from "node:test";
 
 const repoRoot = new URL("../../", import.meta.url);
 
-function runTypecheck() {
-  execFileSync("npx", ["tsc", "--noEmit", "--project", "tests/typechecks/tsconfig.json"], {
-    cwd: repoRoot,
-    stdio: "pipe",
-  });
-}
-
-before(() => {
+// One tsc run covers every file in tests/typechecks: post-layout-metadata.ts (nullable
+// modDatetime from content entries) and js-helpers.ts (typed parameters in JS helpers).
+test("the typecheck fixtures compile against the generated content types", () => {
   execFileSync("npx", ["astro", "sync"], { cwd: repoRoot, stdio: "pipe" });
-});
 
-test("buildPostLayoutMetadata accepts nullable modDatetime from content entries", () => {
-  assert.doesNotThrow(runTypecheck);
-});
-
-test("JS helpers used by TypeScript declare typed parameters", () => {
-  assert.doesNotThrow(runTypecheck);
+  const { status, stdout, stderr } = spawnSync(
+    "npx",
+    ["tsc", "--noEmit", "--project", "tests/typechecks/tsconfig.json"],
+    { cwd: repoRoot, encoding: "utf8" }
+  );
+  assert.equal(status, 0, `${stdout}${stderr}`);
 });
