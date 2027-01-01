@@ -41,6 +41,18 @@ export class FakeTextNode {
     this.parentNode = null;
     this.textContent = textContent;
   }
+
+  get previousSibling() {
+    return siblingOf(this, -1);
+  }
+
+  get nextSibling() {
+    return siblingOf(this, 1);
+  }
+
+  remove() {
+    this.parentNode?.removeChild(this);
+  }
 }
 
 export class FakeElement extends TrackedEventTarget {
@@ -103,6 +115,14 @@ export class FakeElement extends TrackedEventTarget {
 
   get childNodes() {
     return this.children;
+  }
+
+  get previousSibling() {
+    return siblingOf(this, -1);
+  }
+
+  get nextSibling() {
+    return siblingOf(this, 1);
   }
 
   get firstElementChild() {
@@ -295,6 +315,11 @@ export class FakeDocument extends TrackedEventTarget {
   getElementById(id) {
     return this.body.querySelector(`#${id}`);
   }
+}
+
+function siblingOf(node, offset) {
+  const siblings = node.parentNode?.children ?? [];
+  return siblings[siblings.indexOf(node) + offset] ?? null;
 }
 
 function descendantsOf(element) {

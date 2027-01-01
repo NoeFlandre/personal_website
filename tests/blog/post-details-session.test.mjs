@@ -472,6 +472,72 @@ test("paragraph YouTube tags become responsive embed elements", () => {
   controller.abort();
 });
 
+function autolink(url) {
+  const link = new FakeElement("a");
+  link.href = url;
+  link.appendChild(new FakeTextNode(url));
+  return link;
+}
+
+function paragraphOf(...nodes) {
+  const paragraph = new FakeElement("p");
+  for (const node of nodes) {
+    paragraph.appendChild(typeof node === "string" ? new FakeTextNode(node) : node);
+  }
+  return paragraph;
+}
+
+test("YouTube tags whose URL Markdown turned into a link become embeds", () => {
+  const harness = createHarness();
+  const paragraph = paragraphOf(
+    "Watch {% youtube ",
+    autolink("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=14s"),
+    " %} and {% youtube ",
+    autolink("https://youtu.be/abc123XYZ?si=share"),
+    " %} now"
+  );
+  harness.article.appendChild(paragraph);
+  const controller = mount(harness);
+
+  assert.deepEqual(
+    paragraph.querySelectorAll("iframe").map((iframe) => iframe.getAttribute("src")),
+    ["https://www.youtube.com/embed/dQw4w9WgXcQ", "https://www.youtube.com/embed/abc123XYZ"]
+  );
+  assert.equal(paragraph.querySelectorAll("a").length, 0);
+  assert.equal(paragraph.textContent, "Watch  and  now");
+
+  controller.abort();
+});
+
+test("links that are not a complete YouTube tag are left alone", () => {
+  const harness = createHarness();
+  const url = "https://youtu.be/dQw4w9WgXcQ";
+  const openingElement = new FakeElement("em");
+  openingElement.appendChild(new FakeTextNode("{% youtube "));
+  const closingElement = new FakeElement("em");
+  closingElement.appendChild(new FakeTextNode(" %}"));
+  const paragraphs = [
+    paragraphOf(autolink(url)),
+    paragraphOf("See ", autolink(url), " %}"),
+    paragraphOf("{% youtube ", autolink(url), " unclosed"),
+    paragraphOf("{% youtube ", autolink(url)),
+    paragraphOf(openingElement, autolink(url), " %}"),
+    paragraphOf("{% youtube ", autolink(url), closingElement),
+  ];
+  const originalTexts = paragraphs.map((paragraph) => paragraph.textContent);
+  for (const paragraph of paragraphs) harness.article.appendChild(paragraph);
+  const controller = mount(harness);
+
+  assert.equal(harness.article.querySelectorAll("iframe").length, 0);
+  assert.equal(harness.article.querySelectorAll("a").length, paragraphs.length);
+  assert.deepEqual(
+    paragraphs.map((paragraph) => paragraph.textContent),
+    originalTexts
+  );
+
+  controller.abort();
+});
+
 test("YouTube embeds use the exact container and iframe attributes", () => {
   const harness = createHarness();
   const paragraph = new FakeElement("p");
