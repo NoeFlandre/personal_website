@@ -1,5 +1,4 @@
 // @ts-check
-import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
@@ -7,30 +6,9 @@ import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import rehypeKatex from "rehype-katex";
-import remarkCollapse from "remark-collapse";
 import remarkMath from "remark-math";
-import remarkToc from "remark-toc";
 import { SITE } from "./src/site-config.js";
 import { remarkLazyLoadImages } from "./src/utils/remarkLazyLoadImages.mjs";
-import { removeStylesheetLinksFromStaticRedirect } from "./src/utils/removeStylesheetLinksFromStaticRedirect.mjs";
-
-/** @type {import("astro").AstroIntegration} */
-const stripStaticRedirectStylesheet = {
-  name: "strip-static-redirect-stylesheet",
-  hooks: {
-    "astro:build:done": async ({ dir }) => {
-      if (SITE.showArchives) return;
-
-      const archiveRedirectPath = new URL("./archives/index.html", dir);
-      const source = await readFile(archiveRedirectPath, "utf8");
-      const cleaned = removeStylesheetLinksFromStaticRedirect(source);
-
-      if (source !== cleaned) {
-        await writeFile(archiveRedirectPath, cleaned);
-      }
-    },
-  },
-};
 
 // https://astro.build/config
 export default defineConfig({
@@ -42,8 +20,6 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [
         remarkMath,
-        remarkToc,
-        [remarkCollapse, { test: "Table of contents" }],
         [remarkLazyLoadImages, { publicDir: fileURLToPath(new URL("./public", import.meta.url)) }],
       ],
       rehypePlugins: [rehypeKatex],
@@ -57,12 +33,6 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => {
-        // Always exclude archives if not showing them
-        if (!SITE.showArchives && page.endsWith("/archives")) return false;
-
-        return true;
-      },
       serialize: (item) => {
         // Remove trailing slash from URL if present (except for root)
         if (item.url.endsWith("/") && item.url !== SITE.website) {
@@ -100,7 +70,6 @@ export default defineConfig({
         return item;
       },
     }),
-    stripStaticRedirectStylesheet,
   ],
   vite: {
     resolve: {

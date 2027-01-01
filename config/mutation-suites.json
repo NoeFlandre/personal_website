@@ -47,7 +47,6 @@
   "source-core": {
     "mutate": [
       "src/env.d.ts",
-      "src/types.d.ts",
       "src/site-config.js",
       "src/utils/**/*.js",
       "src/utils/**/*.ts",
@@ -55,7 +54,6 @@
       "!src/utils/loadOgFonts.ts"
     ],
     "tests": [
-      "tests/blog/archives-page.test.mjs",
       "tests/blog/remark-lazy-load-images.test.mjs",
       "tests/blog/youtube-embeds.test.mjs",
       "tests/site/client-lifecycle.test.mjs",

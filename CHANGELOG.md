@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Homepage no longer shows the "Featured Work" section
 
 ### Removed
+- Automatic table of contents in posts (`remark-toc`, `remark-collapse`), which no post used
+- Archives page (`/archives`, `/archives.md`), which was switched off and only redirected to the 404 page
 - "Jump To Section" outline on the About page, with its client script
 - Unused site-wide OG image generator; post pages keep their generated OG images
 - PWA setup (`@vite-pwa/astro`, service worker, web app manifest and its icons). No page registered the service worker, so offline mode was never active

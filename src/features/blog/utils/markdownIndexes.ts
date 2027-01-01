@@ -38,19 +38,3 @@ export function buildPostsMarkdown(posts: CollectionEntry<"blog">[]) {
   markdownContent += "---\n\n[Back to Home](/index.md)";
   return markdownContent;
 }
-
-export function buildArchivesMarkdown(posts: CollectionEntry<"blog">[]) {
-  const postsByYear = getPostsByYear(posts);
-  let markdownContent = "# Archives\n\n";
-  markdownContent += `Total posts: ${postsByYear.reduce((count, group) => count + group.posts.length, 0)}\n\n`;
-
-  markdownContent += "## Posts by Year\n\n";
-
-  for (const { year, posts: postsInYear } of postsByYear) {
-    const count = postsInYear.length;
-    markdownContent += `- [${year}](/posts.md#${year}) (${count} post${count !== 1 ? "s" : ""})\n`;
-  }
-
-  markdownContent += "\n---\n\n[Back to Home](/index.md) | [All Posts](/posts.md)";
-  return markdownContent;
-}

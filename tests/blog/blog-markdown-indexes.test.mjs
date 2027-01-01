@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  buildArchivesMarkdown,
   buildPostsMarkdown,
   getPostsByYear,
 } from "../../src/features/blog/utils/markdownIndexes.ts";
@@ -119,19 +118,5 @@ test("buildPostsMarkdown uses canonical post paths and excludes hidden posts", (
   assert.equal(
     markdown,
     "# All Posts\n\n## 2025\n\n- Feb 1: [Deep Dive](/posts/research-notes/deep-dive)\n- Jan 15: [Same Year](/posts/same-year)\n\n## 2024\n\n- Dec 1: [Older Year](/posts/older-year)\n\n---\n\n[Back to Home](/index.md)"
-  );
-});
-
-test("buildArchivesMarkdown counts only visible posts by year", () => {
-  const markdown = buildArchivesMarkdown([
-    createPost({ id: "a", pubDatetime: new Date("2025-01-01T12:00:00.000Z") }),
-    createPost({ id: "b", pubDatetime: new Date("2025-02-01T12:00:00.000Z") }),
-    createPost({ id: "draft", pubDatetime: new Date("2025-03-01T12:00:00.000Z"), draft: true }),
-    createPost({ id: "older", pubDatetime: new Date("2024-01-01T12:00:00.000Z") }),
-  ]);
-
-  assert.equal(
-    markdown,
-    "# Archives\n\nTotal posts: 3\n\n## Posts by Year\n\n- [2025](/posts.md#2025) (2 posts)\n- [2024](/posts.md#2024) (1 post)\n\n---\n\n[Back to Home](/index.md) | [All Posts](/posts.md)"
   );
 });
