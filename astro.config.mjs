@@ -31,7 +31,7 @@ export default defineConfig({
     sitemap({
       serialize: (item) => {
         // Remove trailing slash from URL if present (except for root)
-        if (item.url.endsWith("/") && item.url !== SITE.website + "/") {
+        if (item.url.endsWith("/") && item.url !== SITE.website) {
           item.url = item.url.slice(0, -1);
         }
 
@@ -42,7 +42,7 @@ export default defineConfig({
         item.priority = 0.5;
 
         // Homepage - highest priority, frequent updates
-        if (url === SITE.website || url === SITE.website + "/") {
+        if (url === SITE.website) {
           item.priority = 1.0;
           item.changefreq = ChangeFreqEnum.DAILY;
           item.lastmod = new Date().toISOString();

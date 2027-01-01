@@ -66,6 +66,37 @@ test("the mobile article stays inside the viewport and the theme control toggles
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
+for (const { slug, videoId } of [
+  { slug: "what-is-openstreetmap", videoId: "dfuhwi1-KHk" },
+  { slug: "new-youtube-video", videoId: "42CoSIxwYio" },
+  { slug: "starter-pack-learning-ai", videoId: "46-M7Ln-Xvg" },
+]) {
+  test(`the ${slug} post shows its YouTube video instead of the raw tag`, async ({ page }) => {
+    await page.route("https://www.youtube.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "" })
+    );
+    await page.goto(`/posts/2026/${slug}`);
+
+    const iframe = page.locator("#article iframe");
+    await expect(iframe).toHaveCount(1);
+    await expect(iframe).toHaveAttribute("src", `https://www.youtube.com/embed/${videoId}`);
+    await expect(page.locator("#article")).not.toContainText("{%");
+
+    const article = await page.locator("#article").boundingBox();
+    const video = await iframe.boundingBox();
+    expect(video.width).toBeCloseTo(article.width, 0);
+    expect(video.width / video.height).toBeCloseTo(16 / 9, 1);
+  });
+}
+
+test("the sitemap gives the home page top priority", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap-0.xml")).text();
+  const home = sitemap.match(/<url><loc>https:\/\/noeflandre\.com\/<\/loc>.*?<\/url>/)?.[0];
+
+  expect(home).toContain("<changefreq>daily</changefreq><priority>1.0</priority>");
+  expect(sitemap.match(/<priority>1\.0<\/priority>/g)).toHaveLength(1);
+});
+
 test("the homepage lists the selected featured posts newest first", async ({ page }) => {
   await page.goto("/");
 
