@@ -1,5 +1,16 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 
 const workflow = readFileSync(
@@ -116,11 +127,85 @@ test("fast jobs have no job-level if, so they run on every pull request", () => 
   }
 });
 
-test("mutation runs only for pushes or for pull requests into main", () => {
+test("mutation runs only for pushes or pull requests into main that change more than content", () => {
   assert.match(
-    blockAt("mutation"),
+    blockAt("changes"),
     /^ {4}if: github\.event_name == 'push' \|\| github\.base_ref == 'main'$/m
   );
+  assert.match(blockAt("mutation"), /^ {4}needs: changes$/m);
+  assert.match(blockAt("mutation"), /^ {4}if: needs\.changes\.outputs\.code == 'true'$/m);
+});
+
+test("a push never cancels the run of an earlier push", () => {
+  assert.match(
+    workflow,
+    /^ {2}group: astro-quality-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}$/m
+  );
+});
+
+test("only changes limited to posts, images and docs skip the mutation suites", () => {
+  const script = blockAt("changes")
+    .match(/^ {8}run: \|\n((?: {10}.*\n)+)/m)[1]
+    .replace(/^ {10}/gm, "");
+  const repo = mkdtempSync(path.join(tmpdir(), "ci-changes-"));
+  const git = (...args) =>
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], {
+      cwd: repo,
+      encoding: "utf8",
+    }).trim();
+  const write = (file) => {
+    mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    writeFileSync(path.join(repo, file), file);
+  };
+  const detect = (baseSha) => {
+    const output = path.join(repo, ".git", "ci-output");
+    writeFileSync(output, "");
+    const env = { ...process.env, BASE_SHA: baseSha, GITHUB_OUTPUT: output };
+    execFileSync("bash", ["-e", "-c", script], { cwd: repo, env, stdio: "pipe" });
+    return readFileSync(output, "utf8").trim();
+  };
+  const commitAndDetect = (change) => {
+    const base = git("rev-parse", "HEAD");
+    change();
+    git("add", "-A");
+    git("commit", "-qm", "change");
+    return detect(base);
+  };
+
+  try {
+    git("init", "-q");
+    write("src/code.js");
+    git("add", "-A");
+    git("commit", "-qm", "initial");
+
+    const content = [
+      "src/content/blog/2026/a.md",
+      "public/assets/img/été.png",
+      "docs/A.md",
+      "B.md",
+    ];
+    assert.equal(
+      commitAndDetect(() => content.forEach(write)),
+      "code=false"
+    );
+    for (const file of ["src/content.config.ts", "public/toggle-theme.js", "package.json"]) {
+      assert.equal(
+        commitAndDetect(() => [file, `docs/${path.basename(file)}.md`].forEach(write)),
+        "code=true",
+        file
+      );
+    }
+    assert.equal(
+      commitAndDetect(() =>
+        renameSync(path.join(repo, "src/code.js"), path.join(repo, "docs/code.js"))
+      ),
+      "code=true",
+      "moving code out of src"
+    );
+    assert.equal(detect("0".repeat(40)), "code=true", "unknown base");
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
 });
 
 test("workflow token defaults to read-only contents", () => {

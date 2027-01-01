@@ -6,7 +6,6 @@
   "tests/about/about-map-session-contract.test.mjs",
   "tests/blog/adjacent-posts.test.mjs",
   "tests/blog/archives-page.test.mjs",
-  "tests/site/back-url-storage.test.mjs",
   "tests/blog/blog-archive-groups.test.mjs",
   "tests/content/blog-content-tags.test.mjs",
   "tests/blog/blog-feed-guids.test.mjs",

@@ -411,7 +411,6 @@ test("buildPostLayoutMetadata centralizes canonical and OG image resolution", ()
     siteTitle: "Noe Flandre",
     siteBase: "https://example.com/",
     currentOrigin: "https://preview.local",
-    dynamicOgImageEnabled: true,
   });
 
   assert.equal(metadata.postPath, "/posts/research-notes/deep-dive");
@@ -428,7 +427,6 @@ test("buildPostLayoutMetadata centralizes canonical and OG image resolution", ()
     modDatetime: new Date("2025-01-02T00:00:00.000Z"),
     canonicalURL: "https://example.com/posts/research-notes/deep-dive",
     ogImage: "https://example.com/posts/research-notes/deep-dive/og.png?v=noeflandre-com-3",
-    scrollSmooth: true,
   });
 });
 
@@ -450,7 +448,6 @@ test("buildPostLayoutMetadata preserves explicit canonical and local asset OG im
     siteTitle: "Noe Flandre",
     siteBase: undefined,
     currentOrigin: "https://preview.local",
-    dynamicOgImageEnabled: true,
   });
 
   assert.equal(metadata.canonicalURL, "https://canonical.example/post");
@@ -470,13 +467,12 @@ test("buildPostLayoutMetadata falls back for an OG image object without a source
     siteTitle: "Noe Flandre",
     siteBase: "https://example.com",
     currentOrigin: "https://preview.local",
-    dynamicOgImageEnabled: true,
   });
 
   assert.equal(metadata.ogImage, "https://example.com/posts/deep-dive/og.png?v=noeflandre-com-3");
 });
 
-test("buildPostLayoutMetadata supports string OG images and disables dynamic fallback", () => {
+test("buildPostLayoutMetadata supports string OG images", () => {
   const metadata = buildPostLayoutMetadata({
     post: {
       id: "deep-dive",
@@ -493,30 +489,8 @@ test("buildPostLayoutMetadata supports string OG images and disables dynamic fal
     siteTitle: "Noe Flandre",
     siteBase: "https://example.com",
     currentOrigin: "https://preview.local",
-    dynamicOgImageEnabled: false,
   });
 
   assert.equal(metadata.ogImage, "https://example.com/assets/hero.png");
   assert.equal(metadata.layoutProps.modDatetime, null);
-});
-
-test("buildPostLayoutMetadata leaves OG images empty when dynamic generation is disabled", () => {
-  const metadata = buildPostLayoutMetadata({
-    post: {
-      id: "deep-dive",
-      filePath: "src/content/blog/deep-dive.md",
-      data: {
-        title: "Deep Dive",
-        author: "Noe",
-        description: "Research notes",
-        pubDatetime: new Date("2025-01-01T00:00:00.000Z"),
-        modDatetime: undefined,
-      },
-    },
-    siteTitle: "Noe Flandre",
-    currentOrigin: "https://preview.local",
-    dynamicOgImageEnabled: false,
-  });
-
-  assert.equal(metadata.ogImage, undefined);
 });

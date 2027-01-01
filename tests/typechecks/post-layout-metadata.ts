@@ -19,7 +19,6 @@ buildPostLayoutMetadata({
   siteTitle: "Noe Flandre",
   siteBase: "https://example.com/",
   currentOrigin: "https://preview.local",
-  dynamicOgImageEnabled: true,
 });
 
 type Equal<A, B> =

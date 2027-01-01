@@ -1,6 +1,5 @@
 ---
 export interface Props {
-  id?: string;
   href: string;
   class?: string;
   ariaLabel?: string;
@@ -8,13 +7,12 @@ export interface Props {
   disabled?: boolean;
 }
 
-const { id, href, class: className = "", ariaLabel, title, disabled = false } = Astro.props;
+const { href, class: className = "", ariaLabel, title, disabled = false } = Astro.props;
 ---
 
 {
   disabled ? (
     <span
-      id={id}
       class:list={["group inline-block", className]}
       title={title}
       aria-disabled={disabled}
@@ -23,7 +21,6 @@ const { id, href, class: className = "", ariaLabel, title, disabled = false } = 
     </span>
   ) : (
     <a
-      id={id}
       {href}
       class:list={["group inline-block hover:text-accent", className]}
       aria-label={ariaLabel}

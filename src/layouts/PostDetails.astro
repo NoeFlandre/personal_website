@@ -1,8 +1,9 @@
 ---
+// Only posts render math. Imported before Layout so the site styles still come after it.
+import "katex/dist/katex.min.css";
 import { type CollectionEntry, render } from "astro:content";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
-import BackButton from "@/components/BackButton.astro";
 import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
 import Footer from "@/components/Footer.astro";
@@ -49,7 +50,6 @@ const { postPath, ogImage, layoutProps } = buildPostLayoutMetadata({
   siteTitle: SITE.title,
   siteBase: Astro.site,
   currentOrigin: Astro.url.origin,
-  dynamicOgImageEnabled: SITE.dynamicOgImage,
 });
 
 /* ========== Prev/Next Posts ========== */
@@ -82,13 +82,9 @@ const wordCount = countWords(post.body ?? "");
     }}
   />
   <Header />
-  <BackButton />
   <main
     id="main-content"
-    class:list={[
-      "mx-auto w-full max-w-3xl min-w-0 px-4 pb-12",
-      { "mt-8": !SITE.showBackButton },
-    ]}
+    class="mx-auto w-full max-w-3xl min-w-0 px-4 pb-12 mt-8"
   >
     <h1
       transition:name={slugifyStr(title)}
@@ -118,7 +114,8 @@ const wordCount = countWords(post.body ?? "");
               src={heroImage}
               alt={heroImageAlt ?? ""}
               class="w-full sm:w-1/2 float-left mr-6 sm:mr-8 mb-4 sm:mb-6 rounded-lg object-contain shadow-lg"
-              loading="lazy"
+              loading="eager"
+              fetchpriority="high"
             />
           )}
           <Content />
@@ -134,7 +131,8 @@ const wordCount = countWords(post.body ?? "");
                     src={heroImage}
                     alt={heroImageAlt ?? ""}
                     class="max-h-[60vh] mx-auto h-auto w-full rounded-md object-contain !border-0"
-                    loading="lazy"
+                    loading="eager"
+                    fetchpriority="high"
                   />
                   <figcaption class="mt-2 text-center">{heroImageCaption}</figcaption>
                 </figure>
@@ -143,7 +141,8 @@ const wordCount = countWords(post.body ?? "");
                   src={heroImage}
                   alt={heroImageAlt ?? ""}
                   class="mb-8 max-h-[60vh] mx-auto h-auto w-full max-w-[640px] rounded-md object-contain !border-0"
-                  loading="lazy"
+                  loading="eager"
+                  fetchpriority="high"
                 />
               ))
           }
@@ -169,7 +168,7 @@ const wordCount = countWords(post.body ?? "");
 
       <button
         id="back-to-top"
-        class="focus-outline py-1 whitespace-nowrap hover:opacity-75"
+        class="py-1 whitespace-nowrap hover:opacity-75"
       >
         <IconChevronLeft class="inline-block rotate-90" />
         <span>Back to Top</span>

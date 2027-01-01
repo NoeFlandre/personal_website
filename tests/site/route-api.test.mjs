@@ -116,20 +116,6 @@ async function loadDynamicImageRoutes() {
             return filter ? posts.filter(filter) : posts;
           }`),
         {
-          name: "site-config-test-stub",
-          enforce: "pre",
-          resolveId(id) {
-            return id === "@/site-config.js" || id.endsWith("/src/site-config.js")
-              ? "\0site-config-test-stub"
-              : undefined;
-          },
-          load(id) {
-            if (id !== "\0site-config-test-stub") return undefined;
-            return `globalThis.__dynamicSiteConfig = ${JSON.stringify(SITE)};
-          export const SITE = globalThis.__dynamicSiteConfig;`;
-          },
-        },
-        {
           name: "og-image-test-stub",
           enforce: "pre",
           resolveId(id) {
@@ -155,13 +141,12 @@ async function loadDynamicImageRoutes() {
     ...modules,
     collectionCalls: () => globalThis.__dynamicImageCollectionCalls,
     ogImagePosts: () => globalThis.__dynamicOgImagePosts,
-    siteConfig: () => globalThis.__dynamicSiteConfig,
     close,
   };
 }
 
 test("dynamic image routes enumerate posts and render PNG responses", async () => {
-  const { close, collectionCalls, indexRoute, ogRoute, ogImagePosts, siteConfig } =
+  const { close, collectionCalls, indexRoute, ogRoute, ogImagePosts } =
     await loadDynamicImageRoutes();
   const props = { post: testPost };
 
@@ -188,20 +173,6 @@ test("dynamic image routes enumerate posts and render PNG responses", async () =
       assert.deepEqual([...new Uint8Array(bytes).slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     }
     assert.deepEqual(ogImagePosts(), [testPost, testPost]);
-
-    const dynamicSiteConfig = siteConfig();
-    const previousDynamicOgImage = dynamicSiteConfig.dynamicOgImage;
-    dynamicSiteConfig.dynamicOgImage = false;
-    try {
-      for (const route of [indexRoute, ogRoute]) {
-        assert.deepEqual(await route.getStaticPaths(), []);
-        const response = await route.GET({ props });
-        assert.equal(response.status, 404);
-        assert.equal(response.statusText, "Not found");
-      }
-    } finally {
-      dynamicSiteConfig.dynamicOgImage = previousDynamicOgImage;
-    }
   } finally {
     await close();
   }
@@ -302,9 +273,8 @@ test("markdown and feed routes return their generated content", async () => {
 
 const stubSite = { title: "Test Site", desc: "Test description", website: "https://example.test" };
 const stubSocials = [
-  { name: "Email", href: "mailto:hello@example.test", active: true },
-  { name: "Hidden", href: "https://hidden.example.test", active: false },
-  { name: "GitHub", href: "https://github.com/example", active: true },
+  { name: "Email", href: "mailto:hello@example.test" },
+  { name: "GitHub", href: "https://github.com/example" },
 ];
 
 function siteConfigStubPlugin(showArchives) {

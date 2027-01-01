@@ -9,17 +9,11 @@ type BuildPostLayoutMetadataInput = {
   siteTitle: string;
   siteBase?: string | URL;
   currentOrigin: string | URL;
-  dynamicOgImageEnabled: boolean;
 };
 
-function resolveOgImagePath(
-  initialOgImage: PostLike["data"]["ogImage"],
-  post: PostLike,
-  dynamicOgImageEnabled: boolean
-) {
+function resolveOgImagePath(initialOgImage: PostLike["data"]["ogImage"], post: PostLike) {
   if (typeof initialOgImage === "string") return initialOgImage;
   if (initialOgImage?.src) return initialOgImage.src;
-  if (!dynamicOgImageEnabled) return undefined;
   return `${getPath(post.id, post.filePath)}/og.png?v=noeflandre-com-3`;
 }
 
@@ -28,7 +22,6 @@ export function buildPostLayoutMetadata({
   siteTitle,
   siteBase,
   currentOrigin,
-  dynamicOgImageEnabled,
 }: BuildPostLayoutMetadataInput) {
   const {
     title,
@@ -42,8 +35,7 @@ export function buildPostLayoutMetadata({
 
   const postPath = getPath(post.id, post.filePath, true);
   const baseUrl = siteBase ?? currentOrigin;
-  const ogImagePath = resolveOgImagePath(initOgImage, post, dynamicOgImageEnabled);
-  const ogImage = ogImagePath ? toAbsoluteUrl(ogImagePath, baseUrl) : undefined;
+  const ogImage = toAbsoluteUrl(resolveOgImagePath(initOgImage, post), baseUrl);
   const resolvedCanonicalURL = canonicalURL || toAbsoluteUrl(postPath, baseUrl);
 
   return {
@@ -58,7 +50,6 @@ export function buildPostLayoutMetadata({
       modDatetime,
       canonicalURL: resolvedCanonicalURL,
       ogImage,
-      scrollSmooth: true,
     },
   };
 }
