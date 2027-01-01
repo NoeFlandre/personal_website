@@ -8,19 +8,11 @@ test("the unused critical CSS module stays removed", () => {
     assert.equal(existsSync(repoUrl(path)), false, `${path} should stay removed`);
   }
 
-  for (const path of [
-    "config/stryker/source-about-client.json",
-    "config/stryker/source-about-map.json",
-    "config/stryker/source-blog.json",
-    "config/stryker/source-career.json",
-    "config/stryker/source-core.json",
-  ]) {
-    assert.doesNotMatch(
-      readRepoFile(path),
-      /critical-css/,
-      `${path} should not run the removed test`
-    );
-  }
+  assert.doesNotMatch(
+    readRepoFile("config/mutation-suites.json"),
+    /critical-css/,
+    "the mutation suites should not run the removed test"
+  );
 
   assert.doesNotMatch(readRepoFile("CHANGELOG.md"), /critical css/i);
 });

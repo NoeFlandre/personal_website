@@ -82,6 +82,7 @@ jobs:
           - source-about-client
           - source-about-map
           - source-career
+          - source-blog-client
           - source-blog
           - source-core
           - routes
