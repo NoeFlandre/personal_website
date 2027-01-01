@@ -1,4 +1,6 @@
 ---
+// Only posts render math. Imported before Layout so the site styles still come after it.
+import "katex/dist/katex.min.css";
 import { type CollectionEntry, render } from "astro:content";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
