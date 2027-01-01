@@ -30,7 +30,6 @@ test("site-config preserves social, share, and site contracts", () => {
       postPerIndex: 10,
       postPerPage: 10,
       scheduledPostMargin: 900000,
-      showArchives: false,
       editPost: {
         enabled: true,
         text: "Edit on GitHub",

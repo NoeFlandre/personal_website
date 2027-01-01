@@ -183,7 +183,6 @@ async function loadMarkdownRoutes() {
     {
       indexRoute: "/src/pages/index.md.ts",
       postsRoute: "/src/pages/posts.md.ts",
-      archivesRoute: "/src/pages/archives.md.ts",
       postRoute: "/src/pages/posts/[...slug].md.ts",
       robotsRoute: "/src/pages/robots.txt.ts",
       rssRoute: "/src/pages/rss.xml.ts",
@@ -207,16 +206,8 @@ async function loadMarkdownRoutes() {
 }
 
 test("markdown and feed routes return their generated content", async () => {
-  const {
-    close,
-    collectionCalls,
-    indexRoute,
-    postsRoute,
-    archivesRoute,
-    postRoute,
-    robotsRoute,
-    rssRoute,
-  } = await loadMarkdownRoutes();
+  const { close, collectionCalls, indexRoute, postsRoute, postRoute, robotsRoute, rssRoute } =
+    await loadMarkdownRoutes();
 
   try {
     const indexResponse = await indexRoute.GET();
@@ -230,10 +221,6 @@ test("markdown and feed routes return their generated content", async () => {
     assert.equal(postsResponse.headers.get("content-type"), "text/markdown; charset=utf-8");
     assert.equal(postsResponse.headers.get("cache-control"), "public, max-age=3600");
     assert.match(await postsResponse.text(), /Quality route test/);
-
-    const archivesResponse = await archivesRoute.GET();
-    assert.equal(archivesResponse.status, 404);
-    assert.equal(await archivesResponse.text(), "Not found");
 
     assert.deepEqual(await postRoute.getStaticPaths(), [
       { params: { slug: "quality-route-test" }, props: { post: testPost } },
@@ -277,7 +264,7 @@ const stubSocials = [
   { name: "GitHub", href: "https://github.com/example" },
 ];
 
-function siteConfigStubPlugin(showArchives) {
+function siteConfigStubPlugin() {
   const stubId = "\0site-config-markdown-test-stub";
 
   return {
@@ -289,39 +276,23 @@ function siteConfigStubPlugin(showArchives) {
     load(id) {
       if (id !== stubId) return undefined;
 
-      return `export const SITE = ${JSON.stringify({ ...SITE, ...stubSite, showArchives })};
+      return `export const SITE = ${JSON.stringify({ ...SITE, ...stubSite })};
         export const SOCIALS = ${JSON.stringify(stubSocials)};`;
     },
   };
 }
 
-async function loadSiteMarkdownRoutes(showArchives) {
+async function loadIndexMarkdownRoute() {
   const { close, modules } = await loadSourceModule(
-    {
-      indexRoute: "/src/pages/index.md.ts",
-      archivesRoute: "/src/pages/archives.md.ts",
-    },
-    {
-      plugins: [
-        astroContentStubPlugin(`globalThis.__siteMarkdownCollectionCalls = [];
-          export async function getCollection(...args) {
-            globalThis.__siteMarkdownCollectionCalls.push(args);
-            return ${JSON.stringify([testPost])};
-          }`),
-        siteConfigStubPlugin(showArchives),
-      ],
-    }
+    { indexRoute: "/src/pages/index.md.ts" },
+    { plugins: [siteConfigStubPlugin()] }
   );
 
-  return {
-    ...modules,
-    collectionCalls: () => globalThis.__siteMarkdownCollectionCalls,
-    close,
-  };
+  return { ...modules, close };
 }
 
 test("the index markdown endpoint renders the whole page from site-config", async () => {
-  const { indexRoute, close } = await loadSiteMarkdownRoutes(false);
+  const { indexRoute, close } = await loadIndexMarkdownRoute();
 
   try {
     assert.equal(
@@ -347,32 +318,6 @@ Test description
     );
   } finally {
     await close();
-  }
-});
-
-test("archives markdown and its index link follow the showArchives flag", async () => {
-  const hidden = await loadSiteMarkdownRoutes(false);
-  try {
-    const hiddenArchives = await hidden.archivesRoute.GET();
-    assert.equal(hiddenArchives.status, 404);
-    assert.equal(await hiddenArchives.text(), "Not found");
-    assert.equal(hidden.collectionCalls().length, 0);
-  } finally {
-    await hidden.close();
-  }
-
-  const shown = await loadSiteMarkdownRoutes(true);
-  try {
-    assert.match(await (await shown.indexRoute.GET()).text(), /- \[Archives\]\(\/archives\.md\)/);
-    const shownArchives = await shown.archivesRoute.GET();
-    assert.equal(shownArchives.status, 200);
-    assert.match(await shownArchives.text(), /Total posts: 1/);
-    assert.deepEqual(
-      shown.collectionCalls().map(([name]) => name),
-      ["blog"]
-    );
-  } finally {
-    await shown.close();
   }
 });
 

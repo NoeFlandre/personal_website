@@ -9,7 +9,6 @@ export const SITE = {
   postPerIndex: 10,
   postPerPage: 10,
   scheduledPostMargin: 15 * 60 * 1000,
-  showArchives: false,
   editPost: {
     enabled: true,
     text: "Edit on GitHub",

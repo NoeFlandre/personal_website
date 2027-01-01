@@ -207,7 +207,7 @@
       "destination": "/index.md"
     },
     {
-      "source": "/(about|archives|posts)",
+      "source": "/(about|posts)",
       "has": [
         {
           "type": "header",
@@ -240,7 +240,7 @@
       ]
     },
     {
-      "source": "/(|about|archives|posts|posts/.*)",
+      "source": "/(|about|posts|posts/.*)",
       "headers": [
         {
           "key": "Vary",
