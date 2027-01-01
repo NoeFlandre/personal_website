@@ -6,7 +6,6 @@ export const GET: APIRoute = async () => {
   const navigation = [
     "- [About](/about.md)",
     "- [Recent Posts](/posts.md)",
-    ...(SITE.showArchives ? ["- [Archives](/archives.md)"] : []),
     "- [RSS Feed](/rss.xml)",
   ].join("\n");
   const links = SOCIALS.map((social) => `- [${social.name}](${social.href})`).join("\n");

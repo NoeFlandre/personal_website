@@ -4,7 +4,6 @@ import test from "node:test";
 
 const markdownRoutes = [
   "src/pages/about.md.ts",
-  "src/pages/archives.md.ts",
   "src/pages/index.md.ts",
   "src/pages/posts.md.ts",
   "src/pages/posts/[...slug].md.ts",

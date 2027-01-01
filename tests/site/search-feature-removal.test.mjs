@@ -32,11 +32,4 @@ test("the removed search feature stays absent", () => {
 
   assert.doesNotMatch(featureReferences, /pagefind|IconSearch|SearchAction|["'`]\/search/i);
   assert.doesNotMatch(buildScripts, /pagefind/i);
-
-  const redirect = readRepoFile("src/components/StaticRedirect.astro");
-  const redirectCleanup = readRepoFile("src/utils/removeStylesheetLinksFromStaticRedirect.mjs");
-
-  assert.match(redirect, /data-static-redirect/);
-  assert.match(redirectCleanup, /data-static-redirect/);
-  assert.doesNotMatch(`${redirect}\n${redirectCleanup}`, /pagefind/i);
 });
