@@ -76,6 +76,22 @@ test("the about markdown endpoint logs a read failure before returning 404", asy
   }
 });
 
+test("the about markdown endpoint rejects an undecoded source buffer", async () => {
+  const { createAboutMarkdownResponse } = await import("../../src/pages/about.md.ts");
+  const logged = mock.method(console, "error", () => {});
+
+  try {
+    const response = createAboutMarkdownResponse(() => Buffer.from("about source"));
+
+    assert.equal(response.status, 404);
+    assert.equal(await response.text(), "Not found");
+    assert.equal(logged.mock.callCount(), 1);
+    assert.equal(logged.mock.calls[0].arguments[0], "About markdown source is not a string:");
+  } finally {
+    logged.mock.restore();
+  }
+});
+
 async function loadDynamicImageRoutes() {
   const dynamicImagePosts = [
     testPost,
