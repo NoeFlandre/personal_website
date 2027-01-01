@@ -25,7 +25,6 @@ test("the removed search feature stays absent", () => {
     readRepoFile("CHANGELOG.md"),
     readRepoFile("src/components/Header.astro"),
     readRepoFile("src/layouts/PostDetails.astro"),
-    readRepoFile("src/types.d.ts"),
     readRepoFile("src/utils/structuredData.ts"),
   ].join("\n");
   const buildScripts = `${packageJson.scripts.build}\n${packageJson.scripts["build:check"]}`;

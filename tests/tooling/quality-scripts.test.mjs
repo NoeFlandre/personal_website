@@ -77,7 +77,6 @@ const sourceMutationPartitions = [
     scriptName: "source-core",
     mutate: [
       "src/env.d.ts",
-      "src/types.d.ts",
       "src/site-config.js",
       "src/utils/**/*.js",
       "src/utils/**/*.ts",

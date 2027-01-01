@@ -5,9 +5,7 @@ import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import rehypeKatex from "rehype-katex";
-import remarkCollapse from "remark-collapse";
 import remarkMath from "remark-math";
-import remarkToc from "remark-toc";
 import { SITE } from "./src/site-config.js";
 import { remarkLazyLoadImages } from "./src/utils/remarkLazyLoadImages.mjs";
 
@@ -19,12 +17,7 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     processor: unified({
-      remarkPlugins: [
-        remarkMath,
-        remarkToc,
-        [remarkCollapse, { test: "Table of contents" }],
-        remarkLazyLoadImages,
-      ],
+      remarkPlugins: [remarkMath, remarkLazyLoadImages],
       rehypePlugins: [rehypeKatex],
     }),
     shikiConfig: {
