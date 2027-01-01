@@ -108,7 +108,10 @@ async function loadImageGenerator() {
             if (id === "\0resvg-og-test") {
               return `let retryRenderCalls = 0;
             export class Resvg {
-              constructor(svg) { this.svg = svg; }
+              constructor(svg, options) {
+                this.svg = svg;
+                globalThis.__resvgOptions = options;
+              }
               render() {
                 if (this.svg.includes("Retry after failure")) {
                   retryRenderCalls += 1;
@@ -305,6 +308,18 @@ test("OG post image generation converts its SVG template to PNG bytes", async ()
   try {
     const expected = [137, 80, 78, 71, 13, 10, 26, 10];
     assert.deepEqual([...(await module.generateOgImageForPost(post))], expected);
+  } finally {
+    await close();
+  }
+});
+
+test("post OG rendering skips the system font scan", async () => {
+  const { close, module } = await loadImageGenerator();
+
+  try {
+    await module.generateOgImageForPost(cachePost);
+
+    assert.deepEqual(globalThis.__resvgOptions, { font: { loadSystemFonts: false } });
   } finally {
     await close();
   }

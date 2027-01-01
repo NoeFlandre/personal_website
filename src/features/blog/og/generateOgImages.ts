@@ -5,7 +5,8 @@ import postOgImage from "./templates/post.js";
 const postPngCache = new Map<string, Promise<Uint8Array>>();
 
 function svgBufferToPngBuffer(svg: string) {
-  const resvg = new Resvg(svg);
+  // Satori already turned the text into paths, so scanning system fonts is wasted time.
+  const resvg = new Resvg(svg, { font: { loadSystemFonts: false } });
   const pngData = resvg.render();
   return pngData.asPng();
 }
