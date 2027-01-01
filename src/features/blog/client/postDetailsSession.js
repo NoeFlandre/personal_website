@@ -1,6 +1,8 @@
 import { scheduleAbortableTimeout } from "../../../utils/clientLifecycle.js";
 import { getYouTubeEmbedSrc } from "../../../utils/youtubeEmbeds.js";
 
+const TEXT_NODE = 3;
+
 function createProgressBar(documentRef, signal) {
   const existingContainer = documentRef.querySelector(".progress-container[data-post-progress]");
   if (existingContainer) return existingContainer.querySelector(".progress-bar");
@@ -207,7 +209,35 @@ function createYouTubeEmbed(documentRef, videoId) {
   return container;
 }
 
+function isTextNode(node) {
+  return node?.nodeType === TEXT_NODE;
+}
+
+function isSplitYouTubeTag(before, after) {
+  return (
+    isTextNode(before) &&
+    isTextNode(after) &&
+    before.textContent.endsWith("{% youtube ") &&
+    after.textContent.startsWith(" %}")
+  );
+}
+
+// Markdown turns a URL inside a tag into a link, which splits the tag across nodes.
+function joinAutolinkedYouTubeTags(article) {
+  for (const link of article.querySelectorAll("a")) {
+    const before = link.previousSibling;
+    const after = link.nextSibling;
+    if (!isSplitYouTubeTag(before, after)) continue;
+
+    before.textContent += link.getAttribute("href") + after.textContent;
+    link.remove();
+    after.remove();
+  }
+}
+
 function processEmbeds(article, documentRef, nodeFilterRef) {
+  joinAutolinkedYouTubeTags(article);
+
   const youtubeEmbedRegex = /\{% youtube (https:\/\/[^\s]+|[a-zA-Z0-9_-]+) %\}/g;
 
   const walker = documentRef.createTreeWalker(article, nodeFilterRef?.SHOW_TEXT, null);

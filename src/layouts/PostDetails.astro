@@ -227,7 +227,8 @@ const wordCount = countWords(post.body ?? "");
 </script>
 
 <style>
-  .youtube-embed-container {
+  /* The client script creates these elements, so they carry no scope attribute. */
+  article :global(.youtube-embed-container) {
     margin: 2rem 0;
     position: relative;
     width: 100%;
@@ -236,7 +237,7 @@ const wordCount = countWords(post.body ?? "");
     overflow: hidden;
   }
 
-  .youtube-embed-container iframe {
+  article :global(.youtube-embed-container iframe) {
     position: absolute;
     top: 0;
     left: 0;
