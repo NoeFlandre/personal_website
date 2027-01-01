@@ -9,20 +9,12 @@ const aboutSourcePath = path.join(repoRoot, "src/pages/about.mdx");
 export function createAboutMarkdownResponse(
   readSource = () => readFileSync(aboutSourcePath, "utf-8")
 ) {
-  let rawContent: unknown;
   try {
-    rawContent = readSource();
+    return markdownResponse(readSource());
   } catch (error) {
     console.error("Failed to read about markdown source:", error);
     return new Response("Not found", { status: 404 });
   }
-
-  if (typeof rawContent !== "string") {
-    console.error("About markdown source is not a string:", typeof rawContent);
-    return new Response("Not found", { status: 404 });
-  }
-
-  return markdownResponse(rawContent);
 }
 
 export const GET: APIRoute = async () => createAboutMarkdownResponse();

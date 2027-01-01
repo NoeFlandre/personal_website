@@ -15,25 +15,23 @@ export interface Props {
   canonicalURL?: string;
   pubDatetime?: Date;
   modDatetime?: Date | null;
-  scrollSmooth?: boolean;
 }
 
 const {
   title = SITE.title,
   author = SITE.author,
   description = SITE.desc,
-  ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
+  ogImage = `/${SITE.ogImage}`,
   canonicalURL = toAbsoluteUrl(Astro.url.pathname, Astro.url),
   pubDatetime,
   modDatetime,
-  scrollSmooth = false,
 } = Astro.props;
 
 const socialImageURL = toAbsoluteUrl(ogImage, Astro.url);
 ---
 
 <!doctype html>
-<html lang={SITE.lang ?? "en"} class:list={{ "scroll-smooth": scrollSmooth }}>
+<html lang={SITE.lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />

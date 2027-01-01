@@ -50,7 +50,6 @@ const { postPath, ogImage, layoutProps } = buildPostLayoutMetadata({
   siteTitle: SITE.title,
   siteBase: Astro.site,
   currentOrigin: Astro.url.origin,
-  dynamicOgImageEnabled: SITE.dynamicOgImage,
 });
 
 /* ========== Prev/Next Posts ========== */
@@ -169,7 +168,7 @@ const wordCount = countWords(post.body ?? "");
 
       <button
         id="back-to-top"
-        class="focus-outline py-1 whitespace-nowrap hover:opacity-75"
+        class="py-1 whitespace-nowrap hover:opacity-75"
       >
         <IconChevronLeft class="inline-block rotate-90" />
         <span>Back to Top</span>

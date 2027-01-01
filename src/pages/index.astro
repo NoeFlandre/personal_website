@@ -11,7 +11,6 @@ import Socials from "@/components/Socials.astro";
 import StructuredData from "@/components/StructuredData.astro";
 import selectHomepageFeatured from "@/features/blog/utils/selectHomepageFeatured";
 import Layout from "@/layouts/Layout.astro";
-import { SOCIALS } from "@/site-config.js";
 
 const posts = await getCollection("blog");
 
@@ -65,14 +64,9 @@ const featuredPosts = selectHomepageFeatured(posts, {
           <p>
             AI Research Engineer
           </p>
-          {
-            // only display if at least one social link is enabled
-            SOCIALS.filter((social) => social.active).length > 0 && (
-              <div class="mt-4 flex flex-row items-center justify-center sm:justify-start">
-                <Socials />
-              </div>
-            )
-          }
+          <div class="mt-4 flex flex-row items-center justify-center sm:justify-start">
+            <Socials />
+          </div>
         </div>
       </div>
     </section>
