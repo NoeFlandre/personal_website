@@ -9,7 +9,7 @@ const postPath = new URL(
   import.meta.url
 );
 const heroPath = new URL(
-  "../../public/assets/img/2026/next-career-opportunity/fatehpur-sikri.jpeg",
+  "../../public/assets/img/2026/next-career-opportunity/fatehpur-sikri.webp",
   import.meta.url
 );
 
@@ -38,7 +38,7 @@ test("career opportunity post preserves the supplied copy, date, and image metad
   assert.equal(data.pubDatetime.toISOString(), "2026-10-15T07:00:00.000Z");
   assert.equal(data.draft, false);
   assert.equal(data.unlisted, false);
-  assert.equal(data.heroImage, "/assets/img/2026/next-career-opportunity/fatehpur-sikri.jpeg");
+  assert.equal(data.heroImage, "/assets/img/2026/next-career-opportunity/fatehpur-sikri.webp");
   assert.equal(
     data.heroImageAlt,
     "A person in a dark jacket stands among red stone arches and geometric patterned panels."
@@ -49,6 +49,6 @@ test("career opportunity post preserves the supplied copy, date, and image metad
   const hero = readFileSync(heroPath);
   assert.equal(
     createHash("sha256").update(hero).digest("hex"),
-    "010266813ea351a892c157e4d7fc16d313f61b1e13938d987a4057cba3101e23"
+    "3c3047a4e064da02057b1ad709e656a830624971d2bbde213f53e79525b44795"
   );
 });

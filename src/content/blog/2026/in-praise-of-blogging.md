@@ -4,7 +4,7 @@ description: "Singing the praises of blogging"
 pubDatetime: 2026-11-23
 draft: false
 tags: ["Post"]
-heroImage: "/assets/img/2026/in-praise-of-blogging/img-3677.jpeg"
+heroImage: "/assets/img/2026/in-praise-of-blogging/img-3677.webp"
 heroImageAlt: "img 3677"
 ---
 

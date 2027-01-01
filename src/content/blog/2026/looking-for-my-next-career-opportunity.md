@@ -4,7 +4,7 @@ description: "My contract at INRIA will be ending at the beginning of 2027, and 
 pubDatetime: 2026-10-15T00:00:00-07:00
 tags: ["Post"]
 featured: true
-heroImage: /assets/img/2026/next-career-opportunity/fatehpur-sikri.jpeg
+heroImage: /assets/img/2026/next-career-opportunity/fatehpur-sikri.webp
 heroImageAlt: "A person in a dark jacket stands among red stone arches and geometric patterned panels."
 heroImageCaption: "Fatehpur Sikri, January 2026."
 draft: false

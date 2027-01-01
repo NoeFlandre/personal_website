@@ -2,7 +2,7 @@
 title: "How2Bench: A Guideline for Benchmark Development"
 description: "A breakdown of the How2Bench paper, which advocates rigor in benchmark development, with a focus on evaluation reliability and reproducibility."
 pubDatetime: 2026-02-24T19:40:06+05:30
-heroImage: /assets/img/2026/building_a_benchmark/image.png
+heroImage: /assets/img/2026/building_a_benchmark/image.webp
 tags: ["Paper Review"]
 featured: false
 ---

@@ -2,7 +2,7 @@
 title: "What Is Design of Experiments? Learning It Through a Better Cup of Chai"
 description: "Using the perfect cup of chai to understand the fundamentals of Design of Experiments (DOE)"
 pubDatetime: 2026-03-25T12:00:00+01:00
-heroImage: /assets/img/design-of-experiments.jpeg
+heroImage: /assets/img/design-of-experiments.webp
 tags: ["Post"]
 featured: true
 layoutStyle: "split"
