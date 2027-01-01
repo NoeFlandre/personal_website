@@ -4,7 +4,6 @@ import "katex/dist/katex.min.css";
 import { type CollectionEntry, render } from "astro:content";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
-import BackButton from "@/components/BackButton.astro";
 import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
 import Footer from "@/components/Footer.astro";
@@ -84,13 +83,9 @@ const wordCount = countWords(post.body ?? "");
     }}
   />
   <Header />
-  <BackButton />
   <main
     id="main-content"
-    class:list={[
-      "mx-auto w-full max-w-3xl min-w-0 px-4 pb-12",
-      { "mt-8": !SITE.showBackButton },
-    ]}
+    class="mx-auto w-full max-w-3xl min-w-0 px-4 pb-12 mt-8"
   >
     <h1
       transition:name={slugifyStr(title)}
