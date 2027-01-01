@@ -9,9 +9,7 @@ export const GET: APIRoute = async () => {
     ...(SITE.showArchives ? ["- [Archives](/archives.md)"] : []),
     "- [RSS Feed](/rss.xml)",
   ].join("\n");
-  const links = SOCIALS.filter((social) => social.active)
-    .map((social) => `- [${social.name}](${social.href})`)
-    .join("\n");
+  const links = SOCIALS.map((social) => `- [${social.name}](${social.href})`).join("\n");
 
   const markdownContent = `# ${SITE.title}
 

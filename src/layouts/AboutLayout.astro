@@ -20,25 +20,10 @@ const { frontmatter } = Astro.props;
     id="main-content"
     class="mx-auto mt-8 w-full max-w-3xl px-4 pb-12"
   >
-    <section id="about" class="about-content prose mb-28 max-w-3xl prose-img:border-0">
+    <section id="about" class="prose mb-28 max-w-3xl prose-img:border-0">
       <h1 class="text-2xl tracking-wider sm:text-3xl">{frontmatter.title}</h1>
       <slot />
     </section>
   </main>
   <Footer />
 </Layout>
-
-<style>
-  .about-content :where(section) {
-    margin-left: 0;
-    margin-right: 0;
-    max-width: none;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  .about-content :where(img, svg, canvas, iframe) {
-    max-width: 100%;
-    height: auto;
-  }
-</style>
