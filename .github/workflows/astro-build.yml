@@ -13,7 +13,9 @@ env:
   ASTRO_TELEMETRY_DISABLED: "1"
 
 concurrency:
-  group: astro-quality-${{ github.event.pull_request.number || github.ref }}
+  # Pushes to main never cancel each other: a content-only push skips mutation testing, so it
+  # must not cancel the mutation run of the code push before it.
+  group: astro-quality-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -40,8 +42,37 @@ jobs:
       - name: Run quality gates
         run: npm run check && npm run test:coverage && npm run test:crap:report
 
-  mutation:
+  changes:
     if: github.event_name == 'push' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # Posts, images and docs hold no mutated code. Anything else, or a diff that
+      # cannot be computed, runs the mutation suites.
+      - name: Detect changes beyond content
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          code=true
+          if files=$(git -c core.quotePath=false diff --name-only --no-renames "$BASE_SHA" HEAD) &&
+            [ -n "$files" ] &&
+            ! grep -qvE '^(src/content/|public/assets/|docs/|[^/]+\.md$)' <<< "$files"; then
+            code=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  mutation:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
