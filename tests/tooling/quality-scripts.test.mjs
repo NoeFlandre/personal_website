@@ -4,7 +4,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { readRepoFile } from "../helpers/repo-files.mjs";
+import { readRepoFile, repoUrl } from "../helpers/repo-files.mjs";
 
 const packageJson = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8")
@@ -45,50 +45,22 @@ const mutationIgnorePatterns = [
   "reports/**",
 ];
 
-const sourceMutationPartitions = [
-  {
-    configFile: "config/stryker/source-about-client.json",
-    scriptName: "source-about-client",
-    mutate: ["src/features/about/client/**/*.js", "src/features/about/utils/**/*.js"],
-  },
-  {
-    configFile: "config/stryker/source-about-map.json",
-    scriptName: "source-about-map",
-    mutate: ["src/features/about/data/aboutMapPlaces.ts"],
-  },
-  {
-    configFile: "config/stryker/source-career.json",
-    scriptName: "source-career",
-    mutate: ["src/features/about/data/careerTimelineData.ts", "src/features/about/data/links.ts"],
-  },
-  {
-    configFile: "config/stryker/source-blog.json",
-    scriptName: "source-blog",
-    mutate: [
-      "src/features/blog/client/**/*.js",
-      "src/features/blog/contentPaths.ts",
-      "src/features/blog/contentRules.ts",
-      "src/features/blog/utils/**/*.js",
-      "src/features/blog/utils/**/*.ts",
-    ],
-  },
-  {
-    configFile: "config/stryker/source-core.json",
-    scriptName: "source-core",
-    mutate: [
-      "src/env.d.ts",
-      "src/types.d.ts",
-      "src/site-config.js",
-      "src/utils/**/*.js",
-      "src/utils/**/*.ts",
-      "src/utils/**/*.mjs",
-      "!src/utils/loadOgFonts.ts",
-    ],
-  },
-];
+const mutationSuites = JSON.parse(readRepoFile("config/mutation-suites.json"));
+const sourceSuiteNames = Object.keys(mutationSuites).filter((name) => name.startsWith("source-"));
 
-// Tests that stay out of a mutation partition. Each entry needs a one-line reason.
-const mutationTestExemptions = new Map();
+function isMutatedBy({ mutate }, fileName) {
+  const excluded = mutate.filter((pattern) => pattern.startsWith("!"));
+  return (
+    matchesAnyPattern(
+      fileName,
+      mutate.filter((pattern) => !pattern.startsWith("!"))
+    ) &&
+    !matchesAnyPattern(
+      fileName,
+      excluded.map((pattern) => pattern.slice(1))
+    )
+  );
+}
 
 const originalSourceMutationPatterns = ["src/**/*.js", "src/**/*.ts", "src/**/*.mjs"];
 const originalSourceMutationExclusions = [
@@ -156,39 +128,14 @@ test("quality scripts expose coverage, CRAP, and mutation checks", () => {
   );
   assert.equal(
     packageJson.scripts["test:mutation:source"],
-    sourceMutationPartitions
-      .map(({ scriptName }) => `npm run test:mutation:${scriptName}`)
-      .join(" && ")
+    sourceSuiteNames.map((name) => `npm run test:mutation:${name}`).join(" && ")
   );
-  assert.equal(
-    packageJson.scripts["test:mutation:source-about-client"],
-    "stryker run config/stryker/source-about-client.json"
-  );
-  assert.equal(
-    packageJson.scripts["test:mutation:source-about-map"],
-    "stryker run config/stryker/source-about-map.json"
-  );
-  assert.equal(
-    packageJson.scripts["test:mutation:source-career"],
-    "stryker run config/stryker/source-career.json"
-  );
-  assert.equal(
-    packageJson.scripts["test:mutation:source-blog"],
-    "stryker run config/stryker/source-blog.json"
-  );
-  assert.equal(
-    packageJson.scripts["test:mutation:source-core"],
-    "stryker run config/stryker/source-core.json"
-  );
-  assert.equal(
-    packageJson.scripts["test:mutation:routes"],
-    "stryker run config/stryker/routes.json"
-  );
-  assert.equal(packageJson.scripts["test:mutation:og"], "stryker run config/stryker/og.json");
-  assert.equal(
-    packageJson.scripts["test:mutation:content"],
-    "stryker run config/stryker/content.json"
-  );
+  for (const name of Object.keys(mutationSuites)) {
+    assert.equal(
+      packageJson.scripts[`test:mutation:${name}`],
+      `MUTATION_SUITE=${name} stryker run config/stryker.config.mjs`
+    );
+  }
   assert.equal(
     packageJson.scripts["test:mutation"],
     "npm run test:mutation:source && npm run test:mutation:routes && npm run test:mutation:og && npm run test:mutation:content"
@@ -216,65 +163,44 @@ test("regular test glob discovers at least one test file", () => {
   assert.notEqual(discovered.length, 0);
 });
 
-const sharedSourceRunner = "node scripts/run-source-mutation-tests.mjs";
-const sharedSourceTests = JSON.parse(readRepoFile("scripts/source-mutation-tests.json"));
+async function loadStrykerConfig(suiteName) {
+  const previous = process.env.MUTATION_SUITE;
+  process.env.MUTATION_SUITE = suiteName;
+  try {
+    // The query gives each suite its own module instance.
+    return (await import(`../../config/stryker.config.mjs?suite=${suiteName}`)).default;
+  } finally {
+    if (previous === undefined) delete process.env.MUTATION_SUITE;
+    else process.env.MUTATION_SUITE = previous;
+  }
+}
 
-test("mutation testing covers the source tree with behavioral tests", () => {
-  assert.ok(sharedSourceTests.includes("tests/about/about-map-controller.test.mjs"));
+test("every mutation suite runs its own tests and must kill every mutant", async () => {
+  for (const [name, { mutate, tests }] of Object.entries(mutationSuites)) {
+    const config = await loadStrykerConfig(name);
 
-  for (const partition of sourceMutationPartitions) {
-    const configPath = new URL(`../../${partition.configFile}`, import.meta.url);
-
-    assert.equal(existsSync(configPath), true, `${partition.configFile} should exist`);
-
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
+    assert.deepEqual(config.mutate, mutate);
     assert.equal(config.testRunner, "command");
+    assert.equal(
+      config.commandRunner.command,
+      `node --test --test-concurrency=4 ${tests.join(" ")}`
+    );
     assert.equal(config.coverageAnalysis, "off");
     assert.equal(config.cleanTempDir, "always");
     assert.deepEqual(config.ignorePatterns, mutationIgnorePatterns);
-    assert.deepEqual(config.mutate, partition.mutate);
-    assert.equal(
-      config.commandRunner.command,
-      sharedSourceRunner,
-      `${partition.configFile} should run the shared Stryker test list`
-    );
     assert.equal(config.concurrency, 4);
     assert.deepEqual(config.reporters, ["clear-text", "progress"]);
     assert.deepEqual(config.thresholds, { high: 100, low: 100, break: 100 });
+
+    assert.notEqual(tests.length, 0, `${name} needs tests`);
+    for (const testFile of tests) {
+      assert.equal(existsSync(repoUrl(testFile)), true, `${testFile} should exist`);
+    }
   }
+});
 
-  assert.ok(sharedSourceTests.includes("tests/about/testimonials-carousel-client.test.mjs"));
-
-  const dedicatedConfigs = [
-    ["config/stryker/routes.json", "src/pages/**/*.ts", "tests/site/route-api.test.mjs"],
-    [
-      "config/stryker/og.json",
-      ["src/features/blog/og/**/*.js", "src/features/blog/og/**/*.ts", "src/utils/loadOgFonts.ts"],
-      "tests/blog/og-images.test.mjs",
-    ],
-    [
-      "config/stryker/content.json",
-      "src/content.config.ts",
-      "tests/content/content-config.test.mjs",
-    ],
-  ];
-
-  for (const [fileName, mutate, testFile] of dedicatedConfigs) {
-    const dedicatedPath = new URL(`../../${fileName}`, import.meta.url);
-    assert.equal(existsSync(dedicatedPath), true, `${fileName} should exist`);
-    const dedicatedConfig = JSON.parse(readFileSync(dedicatedPath, "utf8"));
-    assert.deepEqual(dedicatedConfig.ignorePatterns, mutationIgnorePatterns);
-    assert.equal(dedicatedConfig.cleanTempDir, "always");
-    assert.deepEqual(dedicatedConfig.mutate, Array.isArray(mutate) ? mutate : [mutate]);
-    assert.match(dedicatedConfig.commandRunner.command, /node --test --test-concurrency=4/);
-    assert.match(
-      dedicatedConfig.commandRunner.command,
-      new RegExp(testFile.replaceAll(".", "\\."))
-    );
-    assert.equal(dedicatedConfig.concurrency, 4);
-    assert.deepEqual(dedicatedConfig.reporters, ["clear-text", "progress"]);
-    assert.deepEqual(dedicatedConfig.thresholds, { high: 100, low: 100, break: 100 });
-  }
+test("the Stryker config rejects an unknown suite", async () => {
+  await assert.rejects(loadStrykerConfig("unknown"), /Set MUTATION_SUITE to one of/);
 });
 
 // These files mix behavioral tests with source-text checks. docs/TESTING.md keeps
@@ -284,96 +210,53 @@ const sourceInspectionTests = [
   "tests/about/gerard-dray-links.test.mjs",
 ];
 
-test("every test importing a mutated module is listed in a Stryker command", () => {
+// Tests that import a mutated module but stay out of its suite, as "suite: test file".
+// docs/TESTING.md keeps source-inspection tests out of Stryker runs.
+const mutationTestExemptions = new Map([
+  ["source-career: tests/about/about-links.test.mjs", "mixes in source-text checks"],
+  ["source-career: tests/about/gerard-dray-links.test.mjs", "mixes in source-text checks"],
+  ["source-core: tests/site/route-api.test.mjs", "covers the routes, and runs in that suite"],
+  ["source-core: tests/tooling/vite-source-modules.test.mjs", "covers the test module loader"],
+]);
+
+test("every suite runs the tests that import the modules it mutates", () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const strykerConfigs = globSync("config/stryker/*.json", { cwd: root }).map((fileName) =>
-    JSON.parse(readRepoFile(fileName))
-  );
-  const listedTests = new Set([
-    ...sharedSourceTests,
-    ...strykerConfigs.flatMap(({ commandRunner }) =>
-      commandRunner.command.split(/\s+/).filter((token) => token.endsWith(".test.mjs"))
-    ),
-  ]);
-  const mutationScopes = strykerConfigs.map(({ mutate }) => ({
-    include: mutate.filter((pattern) => !pattern.startsWith("!")),
-    exclude: mutate.filter((pattern) => pattern.startsWith("!")).map((pattern) => pattern.slice(1)),
-  }));
-  const isMutated = (fileName) =>
-    mutationScopes.some(
-      ({ include, exclude }) =>
-        matchesAnyPattern(fileName, include) && !matchesAnyPattern(fileName, exclude)
-    );
   const importedFiles = (testFile) => {
-    const source = readFileSync(new URL(`../../${testFile}`, import.meta.url), "utf8");
-    return [...source.matchAll(/\b(?:from\s+|import\(\s*)["'](\.{1,2}\/[^"']+)["']/g)].map(
-      ([, specifier]) => relative(root, resolve(root, dirname(testFile), specifier))
+    const source = readRepoFile(testFile);
+    return [
+      ...source.matchAll(/\b(?:from\s+|import\(\s*)["'](\.{1,2}\/[^"']+)["']/g),
+      // Modules loaded through Vite are named by their path from the repository root.
+      ...source.matchAll(/["']\/(src\/[^"']+)["']/g),
+    ].map(([, specifier]) =>
+      specifier.startsWith("src/")
+        ? specifier
+        : relative(root, resolve(root, dirname(testFile), specifier))
     );
   };
-  const unlisted = globSync(regularTestGlob, { cwd: root }).filter(
-    (testFile) =>
-      !listedTests.has(testFile) && importedFiles(testFile).some((fileName) => isMutated(fileName))
+  const testFiles = globSync(regularTestGlob, { cwd: root }).sort();
+  const importers = (suite) =>
+    testFiles.filter((testFile) =>
+      importedFiles(testFile).some((fileName) => isMutatedBy(suite, fileName))
+    );
+  const missing = Object.entries(mutationSuites).flatMap(([name, suite]) =>
+    importers(suite)
+      .filter((testFile) => !suite.tests.includes(testFile))
+      .map((testFile) => `${name}: ${testFile}`)
   );
 
   assert.deepEqual(
-    unlisted.filter((testFile) => !sourceInspectionTests.includes(testFile)),
-    [],
-    "behavioral tests that import mutated modules must be listed in a Stryker command"
-  );
-  assert.deepEqual(
-    sourceInspectionTests.filter((testFile) => !unlisted.includes(testFile)),
-    [],
-    "sourceInspectionTests entries must still be unlisted tests that import mutated modules"
+    missing,
+    [...mutationTestExemptions.keys()],
+    "add the test to its suite in config/mutation-suites.json, or remove a stale exemption"
   );
 });
 
-test("mutation test exemptions are documented and kept out of the source-blog run", () => {
-  for (const [testFile, reason] of mutationTestExemptions) {
-    assert.equal(
-      existsSync(new URL(`../../${testFile}`, import.meta.url)),
-      true,
-      `${testFile} should exist`
+test("mutation suites are disjoint and cover the whole source tree", () => {
+  for (const fileName of trackedSourceFiles()) {
+    const owners = Object.keys(mutationSuites).filter((name) =>
+      isMutatedBy(mutationSuites[name], fileName)
     );
-    assert.notEqual(reason.trim(), "", `${testFile} needs a reason`);
-    assert.equal(reason.includes("\n"), false, `${testFile} reason must be one line`);
-    assert.equal(
-      sharedSourceTests.includes(testFile),
-      false,
-      `${testFile} is exempt from the source-blog mutation run`
-    );
-  }
-});
-
-test("source mutation partitions are disjoint and preserve the original scope", () => {
-  const sourceFiles = trackedSourceFiles();
-  const originalScope = sourceFiles.filter(
-    (fileName) =>
-      matchesAnyPattern(fileName, originalSourceMutationPatterns) &&
-      !matchesAnyPattern(fileName, originalSourceMutationExclusions)
-  );
-  const partitionedScope = new Map();
-
-  for (const { configFile, mutate } of sourceMutationPartitions) {
-    const positivePatterns = mutate.filter((pattern) => !pattern.startsWith("!"));
-    const negativePatterns = mutate
-      .filter((pattern) => pattern.startsWith("!"))
-      .map((pattern) => pattern.slice(1));
-
-    for (const fileName of sourceFiles) {
-      if (
-        matchesAnyPattern(fileName, positivePatterns) &&
-        !matchesAnyPattern(fileName, negativePatterns)
-      ) {
-        const owners = partitionedScope.get(fileName) ?? [];
-        owners.push(configFile);
-        partitionedScope.set(fileName, owners);
-      }
-    }
-  }
-
-  assert.deepEqual([...partitionedScope.keys()].sort(), [...originalScope].sort());
-  for (const [fileName, owners] of partitionedScope) {
-    assert.equal(owners.length, 1, `${fileName} belongs to multiple mutation partitions`);
+    assert.equal(owners.length, 1, `${fileName} should be in one suite, found: ${owners}`);
   }
 });
 

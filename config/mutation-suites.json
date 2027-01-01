@@ -1,0 +1,87 @@
+{
+  "source-about-client": {
+    "mutate": ["src/features/about/client/**/*.js", "src/features/about/utils/**/*.js"],
+    "tests": [
+      "tests/about/about-map-controller.test.mjs",
+      "tests/about/about-map-interaction-coordinator.test.mjs",
+      "tests/about/about-map-regression.test.mjs",
+      "tests/about/about-map-session-contract.test.mjs",
+      "tests/about/testimonials-carousel-client.test.mjs"
+    ]
+  },
+  "source-about-map": {
+    "mutate": ["src/features/about/data/aboutMapPlaces.ts"],
+    "tests": ["tests/about/about-map-data.test.mjs"]
+  },
+  "source-career": {
+    "mutate": ["src/features/about/data/careerTimelineData.ts", "src/features/about/data/links.ts"],
+    "tests": ["tests/about/career-timeline-data.test.mjs", "tests/about/noe-flandre-links.test.mjs"]
+  },
+  "source-blog-client": {
+    "mutate": ["src/features/blog/client/**/*.js"],
+    "tests": ["tests/blog/post-details-session.test.mjs", "tests/site/client-lifecycle.test.mjs"]
+  },
+  "source-blog": {
+    "mutate": [
+      "src/features/blog/contentPaths.ts",
+      "src/features/blog/contentRules.ts",
+      "src/features/blog/utils/**/*.js",
+      "src/features/blog/utils/**/*.ts"
+    ],
+    "tests": [
+      "tests/blog/adjacent-posts.test.mjs",
+      "tests/blog/blog-archive-groups.test.mjs",
+      "tests/blog/blog-feed-guids.test.mjs",
+      "tests/blog/blog-group-by.test.mjs",
+      "tests/blog/blog-markdown-indexes.test.mjs",
+      "tests/blog/blog-utils.test.mjs",
+      "tests/blog/homepage-featured-posts.test.mjs",
+      "tests/blog/post-filter-env.test.mjs",
+      "tests/blog/post-filter-options.test.mjs",
+      "tests/blog/post-static-paths.test.mjs",
+      "tests/content/blog-content-tags.test.mjs",
+      "tests/content/masked-image-modeling-visibility.test.mjs",
+      "tests/site/vercel-redirect-destinations.test.mjs"
+    ]
+  },
+  "source-core": {
+    "mutate": [
+      "src/env.d.ts",
+      "src/types.d.ts",
+      "src/site-config.js",
+      "src/utils/**/*.js",
+      "src/utils/**/*.ts",
+      "src/utils/**/*.mjs",
+      "!src/utils/loadOgFonts.ts"
+    ],
+    "tests": [
+      "tests/blog/archives-page.test.mjs",
+      "tests/blog/remark-lazy-load-images.test.mjs",
+      "tests/blog/youtube-embeds.test.mjs",
+      "tests/site/client-lifecycle.test.mjs",
+      "tests/site/image-delivery.test.mjs",
+      "tests/site/markdown-response.test.mjs",
+      "tests/site/repo-root.test.mjs",
+      "tests/site/site-config.test.mjs",
+      "tests/site/slugify.test.mjs",
+      "tests/site/structured-data.test.mjs",
+      "tests/site/url-utils.test.mjs"
+    ]
+  },
+  "routes": {
+    "mutate": ["src/pages/**/*.ts"],
+    "tests": ["tests/site/route-api.test.mjs"]
+  },
+  "og": {
+    "mutate": [
+      "src/features/blog/og/**/*.js",
+      "src/features/blog/og/**/*.ts",
+      "src/utils/loadOgFonts.ts"
+    ],
+    "tests": ["tests/blog/og-images.test.mjs", "tests/blog/load-og-fonts.test.mjs"]
+  },
+  "content": {
+    "mutate": ["src/content.config.ts"],
+    "tests": ["tests/content/content-config.test.mjs"]
+  }
+}

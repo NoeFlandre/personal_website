@@ -31,8 +31,8 @@ The thresholds in `.c8rc.json` are the coverage floor; the command fails when co
 
 Mutation testing runs deliberately changed versions of the JavaScript and TypeScript source files.
 The command audits the main source tree, route adapters, Open Graph generation, and the content
-schema in separate Stryker scopes. Each scope has a behavioral test suite and requires every
-generated mutant to be killed; results are printed in the terminal. The regular suite also contains
+schema in separate Stryker suites. Each suite runs only the behavioral tests that import the files
+it mutates, and requires every generated mutant to be killed; results are printed in the terminal. The regular suite also contains
 source-inspection tests, which cannot run against Stryker's instrumented sandbox copies. The
 report-heavy HTML and JSON reporters are intentionally disabled to keep the full local run bounded:
 
@@ -40,9 +40,10 @@ report-heavy HTML and JSON reporters are intentionally disabled to keep the full
 npm run test:mutation
 ```
 
-The five source scopes share one test list, `scripts/source-mutation-tests.json`, which
-`scripts/run-source-mutation-tests.mjs` runs. Add a behavioral test there when it imports a
-mutated module; the quality checks fail otherwise.
+`config/mutation-suites.json` lists the files each suite mutates and the tests it runs, and
+`config/stryker.config.mjs` holds the Stryker settings they share. Run one suite with
+`npm run test:mutation:<suite>`. A behavioral test belongs in every suite that mutates a module it
+imports; the quality checks fail otherwise.
 
 The CRAP score combines cyclomatic complexity and statement coverage:
 
