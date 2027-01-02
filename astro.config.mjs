@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
@@ -17,7 +18,10 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath, remarkLazyLoadImages],
+      remarkPlugins: [
+        remarkMath,
+        [remarkLazyLoadImages, { publicDir: fileURLToPath(new URL("./public", import.meta.url)) }],
+      ],
       rehypePlugins: [rehypeKatex],
     }),
     shikiConfig: {

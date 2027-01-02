@@ -10,19 +10,19 @@ Today I opened Hugging Face to check what was new since my last visit. Yesterday
 
 But today I discovered a new section which is really cool: Languages ([https://huggingface.co/languages](https://huggingface.co/languages)). It is basically listing all languages covered by Hugging Face through both models and datasets. You can see how many models and datasets exist for a given language. This is very useful to see which languages have a high coverage and identify which ones are low-resource languages (and therefore are a very interesting starting point to help the field progress).
 
-![Hugging Face Languages page showing model and dataset counts by language](/assets/img/2026/hf-language-tags/languages-page-overview.png)
+![Hugging Face Languages page showing model and dataset counts by language](/assets/img/2026/hf-language-tags/languages-page-overview.webp)
 
 *The Hugging Face Languages page lists model and dataset counts for each language.*
 
 While scrolling down to the low-resource languages, I found one pathological case which caught my attention. It is Enawené-Nawé which is an indigenous language from Brazil. What looks uncommon with this line is that it has a very low number of datasets, 4 in this case, but abnormally it has 808 models. When looking at its neighbors, it does look like an outlier.
 
-![Enawené-Nawé row showing 4 datasets and 808 models](/assets/img/2026/hf-language-tags/enawene-nawe-row.png)
+![Enawené-Nawé row showing 4 datasets and 808 models](/assets/img/2026/hf-language-tags/enawene-nawe-row.webp)
 
 *The Enawené-Nawé row stands out with 4 datasets but 808 models.*
 
 When you filter models by this language you get the following list, which at first glance does not seem like they are about this language whatsoever.
 
-![Model search results returned by the Enawené-Nawé language filter](/assets/img/2026/hf-language-tags/enawene-nawe-models.png)
+![Model search results returned by the Enawené-Nawé language filter](/assets/img/2026/hf-language-tags/enawene-nawe-models.webp)
 
 *The model list returned by the Enawené-Nawé language filter does not appear to be about Enawené-Nawé.*
 

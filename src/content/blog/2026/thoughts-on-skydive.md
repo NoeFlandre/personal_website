@@ -4,7 +4,7 @@ description: "Why Skydive is going to empower many people"
 pubDatetime: 2026-12-17T12:00:00+01:00
 draft: false
 tags: ["Post"]
-heroImage: "/assets/img/2026/thoughts-on-skydive/meet-skydive-open-graph.png"
+heroImage: "/assets/img/2026/thoughts-on-skydive/meet-skydive-open-graph.webp"
 heroImageAlt: "OpenAI Skydive announcement banner"
 ---
 

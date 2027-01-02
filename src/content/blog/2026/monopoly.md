@@ -2,7 +2,7 @@
 title: "From playing Monopoly to AI Research"
 description: "How a Java Monopoly project in school set me on the path to computer science."
 pubDatetime: 2026-08-01T20:30:00Z
-heroImage: /assets/img/2026/monopoly/monopoly.jpeg
+heroImage: /assets/img/2026/monopoly/monopoly.webp
 tags: ["Post"]
 featured: true
 draft: false
